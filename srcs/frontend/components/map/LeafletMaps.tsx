@@ -70,6 +70,17 @@ function ClickToPlace({ onPick }: { onPick: (p: LatLng) => void }) {
 	return null;
 }
 
+// The wheel only zooms after the map was clicked, so scrolling a form
+// past the map keeps scrolling the page; leaving the map turns it off.
+function WheelAfterClick() {
+	const map = useMap();
+	useMapEvents({
+		click: () => map.scrollWheelZoom.enable(),
+		mouseout: () => map.scrollWheelZoom.disable(),
+	});
+	return null;
+}
+
 // Interactive map used by the sell form and the search filter.
 // pin: exact point (draggable). area: boundary drawn. radiusKm: dashed
 // circle around the pin or the area centre.
@@ -82,8 +93,9 @@ export function PickerMap({ pin, area, radiusKm, onPick }: {
 	const start = pin ?? (area ? { lat: area.CenterLat, lng: area.CenterLng } : PARIS);
 	const center = pin ?? (area ? { lat: area.CenterLat, lng: area.CenterLng } : null);
 	return (
-		<MapContainer center={[start.lat, start.lng]} zoom={pin || area ? 13 : 12} style={{ height: "100%", width: "100%" }} scrollWheelZoom>
+		<MapContainer center={[start.lat, start.lng]} zoom={pin || area ? 13 : 12} style={{ height: "100%", width: "100%" }} scrollWheelZoom={false}>
 			<Tiles />
+			<WheelAfterClick />
 			<ClickToPlace onPick={onPick} />
 			<Fit point={pin} area={area} radiusKm={radiusKm} animate />
 			{area && <GeoJSON key={area.AreaId} data={area.Geometry} style={areaStyle} interactive={false} />}

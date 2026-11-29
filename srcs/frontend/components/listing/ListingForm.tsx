@@ -2,7 +2,7 @@
 
 import { useEffect, useState, FormEvent } from "react";
 import { useRouter } from "next/navigation";
-import { useTranslations } from "next-intl";
+import { useLocale, useTranslations } from "next-intl";
 import { useLabels } from "@/libs/labels";
 import {
 	EMPLOYMENT_TYPES, HOUSING_KINDS, JOB_LANGUAGES, JOB_SECTORS, LISTING_MODES, MAX_LISTING_IMAGES, REGIONS, type ListingType,
@@ -17,7 +17,9 @@ import { RequireLogin } from "@/components/ui/RequireLogin";
 import { ImageUploader, photoFromUrl, type Photo } from "@/components/form/ImageUploader";
 import { LocationField, type LocationState } from "@/components/form/LocationField";
 import { Adorned, Counter, FieldLabel, FormColumn, FormSection, Hint, SubmitButton, TwoColumns } from "@/styles/styledForm";
-import { ErrorText } from "@/styles/styledUi";
+import { EmptyState, ErrorText, LinkButton, Skeleton } from "@/styles/styledUi";
+import { formatDate } from "@/libs/format";
+import type { Locale } from "@/i18n/config";
 import { Segmented } from "@/styles/styledLocation";
 import { CheckRow } from "@/styles/styledListing";
 import type { Post } from "@/libs/types";
@@ -326,7 +328,36 @@ export function ListingForm({ type, post }: { type: ListingType; post?: Post }) 
 	);
 }
 
-// NewListing is the write page's body: login first, then the form.
+// NewListing is the write page's body: login first, then the form, or
+// the reason the account cannot post yet (it is too new), so nobody fills
+// in the whole form to be refused at the end.
 export function NewListing({ type }: { type: ListingType }) {
-	return <RequireLogin>{() => <ListingForm type={type} />}</RequireLogin>;
+	return <RequireLogin>{() => <ListingGate type={type} />}</RequireLogin>;
+}
+
+function ListingGate({ type }: { type: ListingType }) {
+	const t = useTranslations("listing.form");
+	const locale = useLocale() as Locale;
+	const [allowedAt, setAllowedAt] = useState<number | null | undefined>(undefined);
+
+	useEffect(() => {
+		gql<{ listingEligibility: { Allowed: boolean; AllowedAt: number } | null }>(
+			`{ listingEligibility { Allowed AllowedAt } }`,
+		).then(({ data }) => {
+			const e = data?.listingEligibility;
+			// When the check fails, the form still opens and the server decides.
+			setAllowedAt(e && !e.Allowed ? e.AllowedAt : null);
+		});
+	}, []);
+
+	if (allowedAt === undefined) return <Skeleton $h="320px" />;
+	if (allowedAt !== null) {
+		return (
+			<EmptyState role="status">
+				<p>{t("tooNew", { date: formatDate(allowedAt, locale) })}</p>
+				<LinkButton href="/community">{t("tooNewCta")}</LinkButton>
+			</EmptyState>
+		);
+	}
+	return <ListingForm type={type} />;
 }

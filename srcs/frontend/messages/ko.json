@@ -459,7 +459,9 @@
       "shopPin": "가게 위치가 핀으로 보여요.",
       "pledge": "집을 보여주기 전에는 보증금이나 월세를 받지 않을게요.",
       "update": "수정 완료",
-      "post": "올리기"
+      "post": "올리기",
+      "tooNew": "가입 후 일주일이 지나야 집·알바 글을 쓸 수 있어요. {date}부터 쓸 수 있어요.",
+      "tooNewCta": "커뮤니티 둘러보기"
     }
   },
   "common": {
@@ -677,6 +679,12 @@
     "blocked": {
       "title": "차단한 사용자",
       "lead": "차단한 사람과는 서로 메시지를 보낼 수 없고, 새 채팅도 시작할 수 없어요."
+    },
+    "sell": {
+      "title": "판매하기"
+    },
+    "editProduct": {
+      "title": "상품 수정"
     }
   },
   "writeTips": {
@@ -1223,7 +1231,6 @@
     "all": "전체",
     "left": "(탈퇴)",
     "noNickname": "(닉네임 없음)",
-    "deletedItem": "(삭제된 상품)",
     "noTitle": "(제목 없음)",
     "actionError": "처리하지 못했어요.",
     "serverError": "서버에 연결하지 못했어요.",
@@ -1303,8 +1310,8 @@
     },
     "chats": {
       "title": "채팅",
-      "placeholder": "상품명, 참여자 닉네임·이메일",
-      "colItem": "상품",
+      "placeholder": "상품명·글 제목, 참여자 닉네임·이메일",
+      "colItem": "대상",
       "colSeller": "판매자",
       "colBuyer": "구매자",
       "colMessages": "메시지",
@@ -1313,7 +1320,12 @@
       "empty": "조건에 맞는 채팅이 없어요.",
       "transcript": "채팅 기록",
       "back": "← 채팅 목록",
-      "item": "상품: ",
+      "item": "대상: ",
+      "kinds": {
+        "product": "중고",
+        "housing": "집",
+        "job": "알바"
+      },
       "notice": "신고 처리, 분쟁 조정, 법적 요청 대응을 위한 화면이에요. 회원의 대화이므로 필요한 경우에만 열람해주세요. 관리자는 이 대화에 메시지를 보낼 수 없어요.",
       "noMessages": "메시지가 없어요.",
       "seller": "· 판매자",

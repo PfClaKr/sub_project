@@ -459,7 +459,9 @@
       "shopPin": "L'adresse du commerce s'affiche avec une épingle.",
       "pledge": "Je ne demanderai ni caution ni loyer avant la visite.",
       "update": "Enregistrer",
-      "post": "Publier"
+      "post": "Publier",
+      "tooNew": "Les annonces de logement et d'emploi sont ouvertes une semaine après l'inscription. Vous pourrez en publier à partir du {date}.",
+      "tooNewCta": "Voir la communauté"
     }
   },
   "common": {
@@ -677,6 +679,12 @@
     "blocked": {
       "title": "Membres bloqués",
       "lead": "Vous ne pouvez plus échanger ni ouvrir de conversation avec un membre bloqué."
+    },
+    "sell": {
+      "title": "Vendre un objet"
+    },
+    "editProduct": {
+      "title": "Modifier l'objet"
     }
   },
   "writeTips": {
@@ -1223,7 +1231,6 @@
     "all": "Tout",
     "left": "(parti)",
     "noNickname": "(sans pseudo)",
-    "deletedItem": "(objet supprimé)",
     "noTitle": "(sans titre)",
     "actionError": "Action impossible.",
     "serverError": "Impossible de joindre le serveur.",
@@ -1303,8 +1310,8 @@
     },
     "chats": {
       "title": "Conversations",
-      "placeholder": "Objet, pseudo ou e-mail d'un participant",
-      "colItem": "Objet",
+      "placeholder": "Objet ou titre, pseudo ou e-mail d'un participant",
+      "colItem": "Sujet",
       "colSeller": "Vendeur",
       "colBuyer": "Acheteur",
       "colMessages": "Messages",
@@ -1313,7 +1320,12 @@
       "empty": "Aucune conversation ne correspond.",
       "transcript": "Historique de conversation",
       "back": "← Conversations",
-      "item": "Objet : ",
+      "item": "Sujet : ",
+      "kinds": {
+        "product": "Objet",
+        "housing": "Logement",
+        "job": "Emploi"
+      },
       "notice": "Cette page sert au traitement des signalements, aux litiges et aux réquisitions légales. Ce sont des échanges privés : ne les consultez qu'en cas de besoin. Les administrateurs ne peuvent pas y écrire.",
       "noMessages": "Aucun message.",
       "seller": "· vendeur",

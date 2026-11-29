@@ -1,6 +1,6 @@
 'use client';
 
-import { useState, FormEvent } from "react";
+import { useEffect, useRef, useState, FormEvent } from "react";
 import { useRouter } from "next/navigation";
 import { LOGIN_URL } from "@/libs/config";
 import { useSession } from "@/libs/session";
@@ -15,16 +15,24 @@ import { useTranslations } from "next-intl";
 export const SignInForm = ({ next }: { next?: string }) => {
 	const t = useTranslations("auth");
 	const router = useRouter();
-	const { refresh } = useSession();
+	const { session, refresh } = useSession();
 	const [error, setError] = useState("");
 	const [unverified, setUnverified] = useState("");
 	const [submitting, setSubmitting] = useState(false);
+	const loggingIn = useRef(false);
+
+	// Already logged in (another tab, the back button): go where the
+	// login was meant to lead instead of showing the form again.
+	useEffect(() => {
+		if (session && !loggingIn.current) router.replace(safeNext(next));
+	}, [session, next, router]);
 
 	const handleSubmit = async (event: FormEvent<HTMLFormElement>) => {
 		event.preventDefault();
 		setError("");
 		setUnverified("");
 		setSubmitting(true);
+		loggingIn.current = true;
 		const form = new FormData(event.currentTarget);
 		try {
 			const res = await fetch(`${LOGIN_URL}/login`, {
