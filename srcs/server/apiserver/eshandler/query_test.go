@@ -113,6 +113,12 @@ func TestSearchSortAndGeo(t *testing.T) {
 			t.Errorf("sort %s: missing %s in %s", sort, want, q)
 		}
 	}
+	for _, sort := range []string{"price_asc", "price_desc", "distance"} {
+		q := js(buildSearchQuery("책상", SearchOptions{Sort: sort, Near: near}, false))
+		if !strings.HasPrefix(q[strings.Index(q, `"sort":[`)+8:], `{"_script"`) {
+			t.Errorf("sort %s must put sold-out listings last first: %s", sort, q)
+		}
+	}
 	if q := js(buildSearchQuery("책상", SearchOptions{Sort: "distance"}, false)); strings.Contains(q, "_geo_distance") {
 		t.Error("distance sort without a point must fall back to relevance")
 	}

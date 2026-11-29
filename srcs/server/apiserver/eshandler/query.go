@@ -13,7 +13,7 @@ func rank(query m) m {
 	return m{"function_score": m{
 		"query": query,
 		"functions": []m{
-			{"filter": m{"term": m{"ProductStatus": "판매완료"}}, "weight": 0.5},
+			{"filter": m{"term": m{"ProductStatus": StatusSold}}, "weight": 0.5},
 			{"filter": m{"term": m{"ProductStatus": "예약중"}}, "weight": 0.8},
 			{"gauss": m{"ProductCreatedAt": m{"origin": "now", "offset": "7d", "scale": "60d", "decay": 0.6}}},
 		},
@@ -75,18 +75,30 @@ func withFilters(query m, opts SearchOptions) m {
 	return m{"bool": m{"must": query, "filter": filters}}
 }
 
+// soldLast sorts sold-out listings after the others, so a price or
+// distance order does not open with things nobody can buy any more
+// (relevance already ranks them lower). A script, so no reindex.
+var soldLast = m{"_script": m{
+	"type":  "number",
+	"order": "asc",
+	"script": m{
+		"source": "doc['ProductStatus'].size() > 0 && doc['ProductStatus'].value == params.sold ? 1 : 0",
+		"params": m{"sold": StatusSold},
+	},
+}}
+
 // sortClause returns nil for relevance order (the function_score).
 func sortClause(opts SearchOptions) []m {
 	switch opts.Sort {
 	case "newest":
 		return []m{{"ProductCreatedAt": m{"order": "desc", "missing": "_last"}}, {"_score": "desc"}}
 	case "price_asc":
-		return []m{{"ProductPrice": m{"order": "asc"}}, {"_score": "desc"}}
+		return []m{soldLast, {"ProductPrice": m{"order": "asc"}}, {"_score": "desc"}}
 	case "price_desc":
-		return []m{{"ProductPrice": m{"order": "desc"}}, {"_score": "desc"}}
+		return []m{soldLast, {"ProductPrice": m{"order": "desc"}}, {"_score": "desc"}}
 	case "distance":
 		if opts.Near != nil && (opts.Near.Lat != 0 || opts.Near.Lng != 0) {
-			return []m{{"_geo_distance": m{
+			return []m{soldLast, {"_geo_distance": m{
 				"Location": m{"lat": opts.Near.Lat, "lon": opts.Near.Lng},
 				"order":    "asc", "unit": "km",
 			}}, {"_score": "desc"}}
@@ -185,6 +197,9 @@ func buildBrowseQuery(opts SearchOptions) m {
 		"sort":    sort,
 	}
 }
+
+// StatusSold is the stored status of a sold-out product.
+const StatusSold = "판매완료"
 
 // buildCountQuery counts products, or only those still for sale (no
 // status, or 판매중; older rows have no status).
