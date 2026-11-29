@@ -186,12 +186,26 @@ func resolveComments(p graphql.ResolveParams) (interface{}, error) {
 	if err != nil {
 		return nil, internal(err)
 	}
-	out := []map[string]interface{}{}
+	var shown []dynamo.Item
+	var targets []string
 	for _, c := range items {
 		if dynamo.S(c, "Status") != CommentActive && !hasReplies[dynamo.S(c, "CommentId")] {
 			continue
 		}
-		out = append(out, commentView(c, post, viewer, users))
+		shown = append(shown, c)
+		if dynamo.S(c, "Status") == CommentActive && dynamo.S(c, "AuthorId") != viewer {
+			targets = append(targets, postId+"#"+dynamo.S(c, "CommentId"))
+		}
+	}
+	reported, err := reportedBy(viewer, ReportComment, targets)
+	if err != nil {
+		return nil, internal(err)
+	}
+	out := []map[string]interface{}{}
+	for _, c := range shown {
+		view := commentView(c, post, viewer, users)
+		view["Reported"] = reported[postId+"#"+dynamo.S(c, "CommentId")]
+		out = append(out, view)
 	}
 	return out, nil
 }

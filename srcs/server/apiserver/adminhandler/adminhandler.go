@@ -607,7 +607,13 @@ func deleteProductHandler(w http.ResponseWriter, r *http.Request) {
 // ---- conversations (read-only) ----
 
 type AdminRoom struct {
-	ChatId         string
+	ChatId string
+	// What the room is about: "product", "housing" or "job" (rows from
+	// before housing/job chats have no SubjectType and are products).
+	SubjectType  string
+	SubjectId    string
+	SubjectTitle string // "" when the subject is gone
+	// Product rooms also fill these, as before.
 	ProductId      string
 	ProductName    string
 	SellerId       string
@@ -621,7 +627,97 @@ type AdminRoom struct {
 	LastActivity   float64 // ms
 }
 
-func loadRooms(filter func(dynamo.Item) bool) ([]AdminRoom, error) {
+// roomSubject reads what a room is about, like chatserver's normalize.
+func roomSubject(it dynamo.Item) (typ, id string) {
+	if typ = dynamo.S(it, "SubjectType"); typ == "" {
+		return "product", dynamo.S(it, "ProductId")
+	}
+	return typ, dynamo.S(it, "SubjectId")
+}
+
+// subjectTitles reads the titles of the rooms' subjects, keyed
+// "product:<id>" (Product names) or "post:<id>" (housing and job posts).
+func subjectTitles(rooms []dynamo.Item) (map[string]string, error) {
+	var productIds, postIds []string
+	for _, r := range rooms {
+		typ, id := roomSubject(r)
+		if typ == "product" {
+			productIds = append(productIds, id)
+		} else {
+			postIds = append(postIds, id)
+		}
+	}
+	titles := map[string]string{}
+	products, err := dynamo.BatchGet(svc, dynamo.TableProduct, "ProductId", productIds, "ProductId, ProductName")
+	if err != nil {
+		return nil, err
+	}
+	for id, it := range products {
+		titles["product:"+id] = dynamo.S(it, "ProductName")
+	}
+	posts, err := dynamo.BatchGet(svc, dynamo.TablePosts, "PostId", postIds, "PostId, Title")
+	if err != nil {
+		return nil, err
+	}
+	for id, it := range posts {
+		titles["post:"+id] = dynamo.S(it, "Title")
+	}
+	return titles, nil
+}
+
+// buildRooms turns room rows into AdminRooms with nicknames, subject
+// titles and the given message counts and last activity (ms).
+func buildRooms(rooms []dynamo.Item, count map[string]int, last map[string]float64) ([]AdminRoom, error) {
+	var userIds []string
+	for _, r := range rooms {
+		userIds = append(userIds, dynamo.S(r, "UserSeller"), dynamo.S(r, "UserBuyer"))
+	}
+	users, err := nicknames(userIds)
+	if err != nil {
+		return nil, err
+	}
+	titles, err := subjectTitles(rooms)
+	if err != nil {
+		return nil, err
+	}
+
+	out := []AdminRoom{}
+	for _, r := range rooms {
+		typ, id := roomSubject(r)
+		key := "post:" + id
+		if typ == "product" {
+			key = "product:" + id
+		}
+		room := AdminRoom{
+			ChatId:       dynamo.S(r, "ChatId"),
+			SubjectType:  typ,
+			SubjectId:    id,
+			SubjectTitle: titles[key],
+			SellerId:     dynamo.S(r, "UserSeller"),
+			BuyerId:      dynamo.S(r, "UserBuyer"),
+			CreatedAt:    num(r, "CreatedAt"),
+		}
+		if typ == "product" {
+			room.ProductId, room.ProductName = id, room.SubjectTitle
+		}
+		room.SellerNickname = dynamo.S(users[room.SellerId], "UserNickname")
+		room.SellerEmail = dynamo.S(users[room.SellerId], "Email")
+		room.BuyerNickname = dynamo.S(users[room.BuyerId], "UserNickname")
+		room.BuyerEmail = dynamo.S(users[room.BuyerId], "Email")
+		room.MessageCount = count[room.ChatId]
+		room.LastActivity = last[room.ChatId]
+		if room.LastActivity == 0 {
+			room.LastActivity = room.CreatedAt * 1000
+		}
+		out = append(out, room)
+	}
+	return out, nil
+}
+
+// loadRooms lists every room. Counting messages scans ChatMessage (only
+// the two small attributes); at 100k messages that is about 2,500 read
+// units, a fraction of a cent per admin page view.
+func loadRooms() ([]AdminRoom, error) {
 	rooms, err := scan(dynamo.TableChatRooms, "", nil)
 	if err != nil {
 		return nil, err
@@ -639,58 +735,19 @@ func loadRooms(filter func(dynamo.Item) bool) ([]AdminRoom, error) {
 			last[id] = ts
 		}
 	}
-
-	var userIds, productIds []string
-	for _, r := range rooms {
-		userIds = append(userIds, dynamo.S(r, "UserSeller"), dynamo.S(r, "UserBuyer"))
-		productIds = append(productIds, dynamo.S(r, "ProductId"))
-	}
-	users, err := nicknames(userIds)
-	if err != nil {
-		return nil, err
-	}
-	products, err := dynamo.BatchGet(svc, dynamo.TableProduct, "ProductId", productIds, "ProductId, ProductName")
-	if err != nil {
-		return nil, err
-	}
-
-	out := []AdminRoom{}
-	for _, r := range rooms {
-		if filter != nil && !filter(r) {
-			continue
-		}
-		room := AdminRoom{
-			ChatId:      dynamo.S(r, "ChatId"),
-			ProductId:   dynamo.S(r, "ProductId"),
-			ProductName: dynamo.S(products[dynamo.S(r, "ProductId")], "ProductName"),
-			SellerId:    dynamo.S(r, "UserSeller"),
-			BuyerId:     dynamo.S(r, "UserBuyer"),
-			CreatedAt:   num(r, "CreatedAt"),
-		}
-		room.SellerNickname = dynamo.S(users[room.SellerId], "UserNickname")
-		room.SellerEmail = dynamo.S(users[room.SellerId], "Email")
-		room.BuyerNickname = dynamo.S(users[room.BuyerId], "UserNickname")
-		room.BuyerEmail = dynamo.S(users[room.BuyerId], "Email")
-		room.MessageCount = count[room.ChatId]
-		room.LastActivity = last[room.ChatId]
-		if room.LastActivity == 0 {
-			room.LastActivity = room.CreatedAt * 1000
-		}
-		out = append(out, room)
-	}
-	return out, nil
+	return buildRooms(rooms, count, last)
 }
 
 func conversationsHandler(w http.ResponseWriter, r *http.Request) {
 	q := strings.TrimSpace(r.URL.Query().Get("q"))
-	rooms, err := loadRooms(nil)
+	rooms, err := loadRooms()
 	if err != nil {
 		jsonresponse.Internal(w, err)
 		return
 	}
 	filtered := []AdminRoom{}
 	for _, room := range rooms {
-		if matches(q, room.ProductName, room.SellerNickname, room.SellerEmail, room.BuyerNickname, room.BuyerEmail) {
+		if matches(q, room.SubjectTitle, room.SellerNickname, room.SellerEmail, room.BuyerNickname, room.BuyerEmail) {
 			filtered = append(filtered, room)
 		}
 	}
@@ -712,26 +769,41 @@ type AdminMessage struct {
 // as one of the participants.
 func conversationHandler(w http.ResponseWriter, r *http.Request) {
 	id := mux.Vars(r)["id"]
-	rooms, err := loadRooms(func(it dynamo.Item) bool { return dynamo.S(it, "ChatId") == id })
+	got, err := svc.GetItem(&dynamodb.GetItemInput{
+		TableName: aws.String(dynamo.TableChatRooms),
+		Key:       dynamo.Item{"ChatId": {S: aws.String(id)}},
+	})
 	if err != nil {
 		jsonresponse.Internal(w, err)
 		return
 	}
-	if len(rooms) == 0 {
+	if len(got.Item) == 0 {
 		jsonresponse.Error(w, http.StatusNotFound, "채팅방을 찾을 수 없어요.")
 		return
 	}
-	room := rooms[0]
-
-	items, err := dynamo.ScanAll(svc, &dynamodb.ScanInput{
+	items, err := dynamo.QueryAll(svc, &dynamodb.QueryInput{
 		TableName:                 aws.String(dynamo.TableChatMessage),
-		FilterExpression:          aws.String("ChatId = :c"),
+		IndexName:                 aws.String("ChatIndex"),
+		KeyConditionExpression:    aws.String("ChatId = :c"),
 		ExpressionAttributeValues: dynamo.Item{":c": {S: aws.String(id)}},
 	})
 	if err != nil {
 		jsonresponse.Internal(w, err)
 		return
 	}
+	var last float64
+	for _, it := range items {
+		if ts := msTimestamp(num(it, "Timestamp")); ts > last {
+			last = ts
+		}
+	}
+	rooms, err := buildRooms([]dynamo.Item{got.Item}, map[string]int{id: len(items)}, map[string]float64{id: last})
+	if err != nil {
+		jsonresponse.Internal(w, err)
+		return
+	}
+	room := rooms[0]
+
 	names := map[string]string{room.SellerId: room.SellerNickname, room.BuyerId: room.BuyerNickname}
 	messages := []AdminMessage{}
 	for _, it := range items {
