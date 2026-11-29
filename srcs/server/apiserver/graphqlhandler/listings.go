@@ -96,6 +96,24 @@ func smicHourly() float64 {
 	return 12.31 // since 2026-06-01 (12.02 from 2026-01-01)
 }
 
+// resolveListingEligibility tells the form whether canPostListing will
+// pass, and from when.
+func resolveListingEligibility(p graphql.ResolveParams) (interface{}, error) {
+	userId := jwt.UserID(p.Context)
+	if userId == "" {
+		return nil, nil
+	}
+	age, admin, err := accountAge(userId)
+	if err != nil {
+		return nil, internal(err)
+	}
+	if admin || age >= minAccountAge() {
+		return map[string]interface{}{"Allowed": true, "AllowedAt": 0.0}, nil
+	}
+	at := time.Now().Add(minAccountAge() - age)
+	return map[string]interface{}{"Allowed": false, "AllowedAt": float64(at.UnixMilli())}, nil
+}
+
 // canPostListing checks account age; admins are exempt.
 func canPostListing(userId string) error {
 	age, admin, err := accountAge(userId)

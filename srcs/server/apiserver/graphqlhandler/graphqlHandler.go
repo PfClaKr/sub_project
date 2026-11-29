@@ -49,6 +49,7 @@ var resolvers = map[string]resolver{
 	"Query.myBookmarks":              resolveMyBookmarks,
 	"Query.listings":                 resolveListings,
 	"Query.listing":                  resolveListing,
+	"Query.listingEligibility":       resolveListingEligibility,
 	"Mutation.createProduct":         createProductResolver,
 	"Mutation.updateProduct":         updateProductResolver,
 	"Mutation.updateProductStatus":   updateProductStatusResolver,

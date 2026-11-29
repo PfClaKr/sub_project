@@ -38,6 +38,15 @@ type Query {
   # when Q is set. AreaId/Latitude/Longitude/DistanceKm as productSearch.
   listings(Type: String!, City: String, Q: String, Housing: HousingFilter, Job: JobFilter, AreaId: String, Latitude: Float, Longitude: Float, DistanceKm: Float, Sort: String, Page: Int, Size: Int): PostPage
   listing(PostId: String!): Post
+  # Whether the member may post housing/job listings yet (account age),
+  # so the form can say so before they fill it in. Null for visitors.
+  listingEligibility: ListingEligibility
+}
+
+# AllowedAt: when the account becomes old enough (ms); 0 once allowed.
+type ListingEligibility {
+  Allowed: Boolean
+  AllowedAt: Float
 }
 
 type Mutation {
