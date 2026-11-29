@@ -8,11 +8,14 @@ import { adminGet, isAdmin, type AdminPage } from "@/libs/adminApi";
 import { apiQuery, param, type SearchParams } from "@/libs/adminParams";
 import { formatDateTime } from "@/libs/format";
 import { EmptyRow, Panel, Table, TableWrap, Who } from "@/styles/styledAdmin";
+import { subjectOf, subjectTitle } from "@/libs/subjects";
+import type { SubjectType } from "@/libs/types";
 
 export const generateMetadata = pageMetadata("admin.chats");
 
 export type AdminRoom = {
-	ChatId: string; ProductId: string; ProductName: string;
+	ChatId: string; SubjectType: SubjectType; SubjectId: string; SubjectTitle: string;
+	ProductId: string; ProductName: string;
 	SellerId: string; SellerNickname: string; SellerEmail: string;
 	BuyerId: string; BuyerNickname: string; BuyerEmail: string;
 	CreatedAt: number; MessageCount: number; LastActivity: number;
@@ -22,6 +25,7 @@ export default async function AdminConversationsPage({ searchParams }: { searchP
 	if (!(await isAdmin())) return null;
 	const list = await adminGet<AdminPage<AdminRoom>>(`/conversations${apiQuery(searchParams, ["q", "page"])}`);
 	const t = await getTranslations("admin");
+	const tc = await getTranslations("chat");
 	const locale = (await getLocale()) as Locale;
 
 	return (
@@ -36,7 +40,12 @@ export default async function AdminConversationsPage({ searchParams }: { searchP
 					<tbody>
 						{list.Items.map(r => (
 							<tr key={r.ChatId}>
-								<td>{r.ProductName || t("deletedItem")}</td>
+								<td>
+									<Who><div>
+										{subjectTitle(r) || `(${tc(`missing.${subjectOf(r).type}`)})`}
+										<small>{t(`chats.kinds.${subjectOf(r).type}`)}</small>
+									</div></Who>
+								</td>
 								<td data-label={t("chats.colSeller")}><Who><div>{r.SellerNickname || t("left")}<small>{r.SellerEmail}</small></div></Who></td>
 								<td data-label={t("chats.colBuyer")}><Who><div>{r.BuyerNickname || t("left")}<small>{r.BuyerEmail}</small></div></Who></td>
 								<td data-label={t("chats.colMessages")}>{r.MessageCount}</td>

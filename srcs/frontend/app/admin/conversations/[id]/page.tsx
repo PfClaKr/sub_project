@@ -8,6 +8,7 @@ import { formatDateTime } from "@/libs/format";
 import { Note, Panel, Transcript } from "@/styles/styledAdmin";
 import { Breadcrumb } from "@/styles/styledDetail";
 import type { AdminRoom } from "../page";
+import { subjectHref, subjectOf, subjectTitle } from "@/libs/subjects";
 
 export const generateMetadata = pageMetadata("admin.transcript");
 
@@ -25,6 +26,8 @@ export default async function AdminConversationPage({ params }: { params: { id: 
 	}
 	const { Room: room, Messages: messages } = data;
 	const t = await getTranslations("admin");
+	const tc = await getTranslations("chat");
+	const kind = subjectOf(room).type;
 	const locale = (await getLocale()) as Locale;
 
 	return (
@@ -32,9 +35,9 @@ export default async function AdminConversationPage({ params }: { params: { id: 
 			<Breadcrumb><Link href="/admin/conversations">{t("chats.back")}</Link></Breadcrumb>
 			<h2>{room.SellerNickname || t("left")} · {room.BuyerNickname || t("left")}</h2>
 			<p>
-				{t("chats.item")}{room.ProductName
-					? <Link href={`/product/${room.ProductId}`}>{room.ProductName}</Link>
-					: t("deletedItem")}
+				{t("chats.item")}{t(`chats.kinds.${kind}`)} · {subjectTitle(room)
+					? <Link href={subjectHref(room)}>{subjectTitle(room)}</Link>
+					: `(${tc(`missing.${kind}`)})`}
 				{" · "}{room.SellerEmail} / {room.BuyerEmail}
 			</p>
 			<Note>{t("chats.notice")}</Note>

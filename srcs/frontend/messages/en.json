@@ -1223,7 +1223,6 @@
     "all": "All",
     "left": "(left)",
     "noNickname": "(no nickname)",
-    "deletedItem": "(deleted item)",
     "noTitle": "(no title)",
     "actionError": "Couldn't do that.",
     "serverError": "Couldn't reach the server.",
@@ -1303,8 +1302,8 @@
     },
     "chats": {
       "title": "Chats",
-      "placeholder": "Item, member nickname or email",
-      "colItem": "Item",
+      "placeholder": "Item or title, member nickname or email",
+      "colItem": "Subject",
       "colSeller": "Seller",
       "colBuyer": "Buyer",
       "colMessages": "Messages",
@@ -1313,7 +1312,12 @@
       "empty": "No chats match.",
       "transcript": "Chat transcript",
       "back": "← Chats",
-      "item": "Item: ",
+      "item": "Subject: ",
+      "kinds": {
+        "product": "Item",
+        "housing": "Housing",
+        "job": "Job"
+      },
       "notice": "This page is for handling reports, disputes and legal requests. These are private conversations: open them only when needed. Admins can't post in them.",
       "noMessages": "No messages.",
       "seller": "· seller",

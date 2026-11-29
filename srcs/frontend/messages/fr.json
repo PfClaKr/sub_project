@@ -1223,7 +1223,6 @@
     "all": "Tout",
     "left": "(parti)",
     "noNickname": "(sans pseudo)",
-    "deletedItem": "(objet supprimé)",
     "noTitle": "(sans titre)",
     "actionError": "Action impossible.",
     "serverError": "Impossible de joindre le serveur.",
@@ -1303,8 +1302,8 @@
     },
     "chats": {
       "title": "Conversations",
-      "placeholder": "Objet, pseudo ou e-mail d'un participant",
-      "colItem": "Objet",
+      "placeholder": "Objet ou titre, pseudo ou e-mail d'un participant",
+      "colItem": "Sujet",
       "colSeller": "Vendeur",
       "colBuyer": "Acheteur",
       "colMessages": "Messages",
@@ -1313,7 +1312,12 @@
       "empty": "Aucune conversation ne correspond.",
       "transcript": "Historique de conversation",
       "back": "← Conversations",
-      "item": "Objet : ",
+      "item": "Sujet : ",
+      "kinds": {
+        "product": "Objet",
+        "housing": "Logement",
+        "job": "Emploi"
+      },
       "notice": "Cette page sert au traitement des signalements, aux litiges et aux réquisitions légales. Ce sont des échanges privés : ne les consultez qu'en cas de besoin. Les administrateurs ne peuvent pas y écrire.",
       "noMessages": "Aucun message.",
       "seller": "· vendeur",
