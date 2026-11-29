@@ -10,6 +10,7 @@ import palette, { radius } from "@/theme/colorPalette";
 export const SelectWrap = styled.span`
 	position: relative;
 	display: inline-flex;
+	flex-wrap: wrap;
 	max-width: 100%;
 	vertical-align: middle;
 `;
@@ -40,6 +41,11 @@ export const SelectTrigger = styled.button`
 	&:hover:not(:disabled) {
 		background-color: var(--select-bg, ${palette.bg});
 		border-color: ${palette.muted};
+	}
+	/* A submit failed while this required field was empty. */
+	&[aria-invalid="true"],
+	&[aria-invalid="true"]:hover:not(:disabled) {
+		border-color: ${palette.danger};
 	}
 	&:focus-visible,
 	&[aria-expanded="true"] {
@@ -139,4 +145,13 @@ export const SelectOption = styled.li`
 	svg {
 		flex: none;
 	}
+`;
+
+// Shown under a required select after a failed submit.
+export const SelectError = styled.span`
+	flex-basis: 100%;
+	margin-top: 4px;
+	font-size: 13px;
+	font-weight: 400;
+	color: ${palette.danger};
 `;

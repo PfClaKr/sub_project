@@ -18,6 +18,7 @@ const TEXT = {
 		pushNotReady: "푸시 알림이 아직 준비되지 않았어요.",
 		pushBlocked: "브라우저에서 알림이 차단되어 있어요. 사이트 설정에서 허용해주세요.",
 		pushRegister: "이 기기를 등록하지 못했어요.",
+		chooseOption: "목록에서 하나를 골라주세요.",
 	},
 	fr: {
 		server: "Impossible de joindre le serveur.",
@@ -32,6 +33,7 @@ const TEXT = {
 		pushNotReady: "Les notifications push ne sont pas encore disponibles.",
 		pushBlocked: "Les notifications sont bloquées dans le navigateur. Autorisez-les dans les réglages du site.",
 		pushRegister: "Impossible d'enregistrer cet appareil.",
+		chooseOption: "Choisissez une option dans la liste.",
 	},
 	en: {
 		server: "Couldn't reach the server.",
@@ -46,6 +48,7 @@ const TEXT = {
 		pushNotReady: "Push notifications aren't available yet.",
 		pushBlocked: "Notifications are blocked in your browser. Allow them in the site settings.",
 		pushRegister: "Couldn't register this device.",
+		chooseOption: "Choose an option from the list.",
 	},
 } satisfies Record<Locale, Record<string, string>>;
 

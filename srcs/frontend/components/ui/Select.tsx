@@ -3,7 +3,8 @@
 import { useCallback, useEffect, useId, useLayoutEffect, useRef, useState, type CSSProperties, type KeyboardEvent } from "react";
 import { createPortal } from "react-dom";
 import { Check, ChevronDown } from "lucide-react";
-import { SelectList, SelectOption, SelectTrigger, SelectValue, SelectWrap } from "@/styles/styledSelect";
+import { SelectError, SelectList, SelectOption, SelectTrigger, SelectValue, SelectWrap } from "@/styles/styledSelect";
+import { libText } from "@/libs/libText";
 
 export type SelectItem = { value: string; label: string; disabled?: boolean; lang?: string };
 
@@ -36,8 +37,10 @@ const TYPEAHEAD_MS = 600;
 // React 18 warns about layout effects during SSR; the list only opens in the browser.
 const useBrowserLayoutEffect = typeof window === "undefined" ? useEffect : useLayoutEffect;
 
-// The proxy input only exists for form validation; it sits invisibly
-// under the trigger so the browser's "please select" bubble points there.
+// The proxy input only exists for form validation. Its browser bubble is
+// not reliable (Chrome shows none when it has to scroll, and the page
+// scrolls smoothly), so a failed submit shows our own message under the
+// trigger and moves the focus to the trigger instead.
 const proxyStyle: CSSProperties = {
 	position: "absolute",
 	left: 0,
@@ -64,6 +67,8 @@ export function Select({
 	const [open, setOpen] = useState(false);
 	const [active, setActive] = useState(-1);
 	const [pos, setPos] = useState<Position | null>(null);
+	// Set when a submit failed on this field; cleared once a value is picked.
+	const [invalid, setInvalid] = useState(false);
 	const triggerRef = useRef<HTMLButtonElement>(null);
 	const listRef = useRef<HTMLUListElement>(null);
 	const typed = useRef({ text: "", at: 0 });
@@ -74,6 +79,7 @@ export function Select({
 	// unless there is a placeholder.
 	const shown = selected >= 0 ? selected : placeholder === undefined && options.length ? 0 : -1;
 	const enabled = (i: number) => i >= 0 && i < options.length && !options[i].disabled;
+	const showInvalid = invalid && required && selected < 0;
 
 	const step = (from: number, dir: 1 | -1) => {
 		for (let i = from + dir; i >= 0 && i < options.length; i += dir) if (enabled(i)) return i;
@@ -234,6 +240,8 @@ export function Select({
 				aria-activedescendant={open && active >= 0 ? optionId(active) : undefined}
 				aria-label={ariaLabel}
 				aria-required={required || undefined}
+				aria-invalid={showInvalid || undefined}
+				aria-describedby={showInvalid ? `${listId}-error` : undefined}
 				disabled={disabled}
 				className={className ? `itnyang-select ${className}` : "itnyang-select"}
 				style={style}
@@ -259,12 +267,18 @@ export function Select({
 					name={name}
 					value={selected >= 0 ? current : ""}
 					onChange={() => {}}
-					onFocus={() => triggerRef.current?.focus()}
+					onInvalid={() => setInvalid(true)}
+					// Only a failed submit focuses it (it is out of the tab order).
+					onFocus={() => {
+						triggerRef.current?.focus({ preventScroll: true });
+						triggerRef.current?.scrollIntoView({ block: "center" });
+					}}
 					style={proxyStyle}
 				/>
 			) : (
 				name && <input type="hidden" name={name} value={current} />
 			)}
+			{showInvalid && <SelectError id={`${listId}-error`}>{libText("chooseOption")}</SelectError>}
 			{open && createPortal(
 				<SelectList
 					ref={listRef}
