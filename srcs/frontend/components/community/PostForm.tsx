@@ -1,5 +1,6 @@
 'use client';
 
+import { Select } from "@/components/ui/Select";
 import { useEffect, useState, FormEvent } from "react";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
@@ -126,21 +127,25 @@ export function PostForm({ post, board: initialBoard }: { post?: Post; board?: B
 				<header><h2 id="sec-board">{t("where")}</h2></header>
 				<TwoColumns>
 					<FieldLabel>{t("board")}
-						<select value={board} disabled={!!post} onChange={e => { setBoard(e.target.value as BoardType); setTopic(""); }}>
-							{(Object.keys(BOARDS) as BoardType[]).map(b => <option key={b} value={b}>{L.board(b)}</option>)}
-						</select>
+						<Select
+							value={board}
+							disabled={!!post}
+							onChange={b => { setBoard(b as BoardType); setTopic(""); }}
+							options={(Object.keys(BOARDS) as BoardType[]).map(b => ({ value: b, label: L.board(b) }))}
+						/>
 					</FieldLabel>
 					<FieldLabel>{t("topic")}
-						<select value={topic} required onChange={e => setTopic(e.target.value)}>
-							<option value="" disabled>{c("choose")}</option>
-							{topics.map(topic => <option key={topic} value={topic}>{L.enum("topic", topic)}</option>)}
-						</select>
+						<Select
+							value={topic}
+							required
+							onChange={setTopic}
+							placeholder={c("choose")}
+							options={topics.map(topic => ({ value: topic, label: L.enum("topic", topic) }))}
+						/>
 					</FieldLabel>
 				</TwoColumns>
 				<FieldLabel>{c("region")} <Hint>{c("regionHint")}</Hint>
-					<select value={region} onChange={e => setRegion(e.target.value)}>
-						{REGIONS.map(r => <option key={r} value={r}>{L.enum("region", r)}</option>)}
-					</select>
+					<Select value={region} onChange={setRegion} options={REGIONS.map(r => ({ value: r, label: L.enum("region", r) }))} />
 				</FieldLabel>
 			</FormSection>
 

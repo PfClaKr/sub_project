@@ -1,5 +1,6 @@
 'use client';
 
+import { Select } from "@/components/ui/Select";
 import { useEffect, useState, FormEvent } from "react";
 import { useRouter } from "next/navigation";
 import { useTranslations } from "next-intl";
@@ -179,15 +180,16 @@ export function ListingForm({ type, post }: { type: ListingType; post?: Post }) 
 				</Segmented>
 				<TwoColumns>
 					<FieldLabel>{t(type === "housing" ? "kind" : "sector")}
-						<select value={kind} required onChange={e => setKind(e.target.value)}>
-							<option value="" disabled>{c("choose")}</option>
-							{kinds.map(k => <option key={k} value={k}>{L.enum(type === "housing" ? "housingKind" : "jobSector", k)}</option>)}
-						</select>
+						<Select
+							value={kind}
+							required
+							onChange={setKind}
+							placeholder={c("choose")}
+							options={kinds.map(k => ({ value: k, label: L.enum(type === "housing" ? "housingKind" : "jobSector", k) }))}
+						/>
 					</FieldLabel>
 					<FieldLabel>{c("region")} <Hint>{c("regionHint")}</Hint>
-						<select value={region} onChange={e => setRegion(e.target.value)}>
-							{REGIONS.map(r => <option key={r} value={r}>{L.enum("region", r)}</option>)}
-						</select>
+						<Select value={region} onChange={setRegion} options={REGIONS.map(r => ({ value: r, label: L.enum("region", r) }))} />
 					</FieldLabel>
 				</TwoColumns>
 			</FormSection>
@@ -237,18 +239,23 @@ export function ListingForm({ type, post }: { type: ListingType; post?: Post }) 
 					<header><h2 id="sec-terms">{t("jobTerms")}</h2></header>
 					<TwoColumns>
 						<FieldLabel>{t("employment")}
-							<select required value={employment} onChange={e => setEmployment(e.target.value)}>
-								<option value="" disabled>{c("choose")}</option>
-								{EMPLOYMENT_TYPES.map(e => <option key={e} value={e}>{L.enum("employment", e)}</option>)}
-							</select>
+							<Select
+								required
+								value={employment}
+								onChange={setEmployment}
+								placeholder={c("choose")}
+								options={EMPLOYMENT_TYPES.map(e => ({ value: e, label: L.enum("employment", e) }))}
+							/>
 						</FieldLabel>
 						<FieldLabel>{t("pay")}
 							<div style={{ display: "flex", gap: 8 }}>
-								<select value={wageType} onChange={e => setWageType(e.target.value)} aria-label={t("payType")} style={{ width: "auto" }}>
-									<option value="hourly">{t("hourly")}</option>
-									<option value="monthly">{t("monthly")}</option>
-									<option value="negotiable">{t("negotiable")}</option>
-								</select>
+								<Select
+									value={wageType}
+									onChange={setWageType}
+									aria-label={t("payType")}
+									style={{ width: "auto" }}
+									options={(["hourly", "monthly", "negotiable"] as const).map(w => ({ value: w, label: t(w) }))}
+								/>
 								{wageType !== "negotiable" && (
 									<Adorned style={{ flex: 1 }}><span aria-hidden>€</span>
 										<input type="number" required min={0} step={0.01} inputMode="decimal" value={wage} onChange={e => setWage(e.target.value)} aria-label={t("amount")} />

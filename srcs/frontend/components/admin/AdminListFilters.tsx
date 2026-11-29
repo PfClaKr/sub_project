@@ -1,9 +1,10 @@
 'use client';
 
+import { Select } from "@/components/ui/Select";
 import { FilterForm } from "@/styles/styledAdmin";
 import { useTranslations } from "next-intl";
 
-type Select = { name: string; label: string; value: string; options: { value: string; label: string }[] };
+type SelectFilter = { name: string; label: string; value: string; options: { value: string; label: string }[] };
 
 // A plain GET form: the server page does the filtering, so there is no
 // client state to keep in sync. Submitting resets to page 1 because the
@@ -11,7 +12,7 @@ type Select = { name: string; label: string; value: string; options: { value: st
 export function AdminListFilters({ search, placeholder, selects = [] }: {
 	search?: string;
 	placeholder?: string;
-	selects?: Select[];
+	selects?: SelectFilter[];
 }) {
 	const t = useTranslations("admin");
 	return (
@@ -25,9 +26,7 @@ export function AdminListFilters({ search, placeholder, selects = [] }: {
 			{selects.map(s => (
 				<label key={s.name}>
 					{s.label}
-					<select name={s.name} defaultValue={s.value}>
-						{s.options.map(o => <option key={o.value} value={o.value}>{o.label}</option>)}
-					</select>
+					<Select name={s.name} defaultValue={s.value} options={s.options} />
 				</label>
 			))}
 			<button type="submit">{t("apply")}</button>

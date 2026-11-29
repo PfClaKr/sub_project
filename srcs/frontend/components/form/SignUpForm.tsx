@@ -1,5 +1,6 @@
 'use client';
 
+import { Select } from "@/components/ui/Select";
 import { useState, FormEvent } from "react";
 import { useRouter } from "next/navigation";
 import { LOGIN_URL } from "@/libs/config";
@@ -96,9 +97,12 @@ export const SignUpForm = () => {
 			</FieldLabel>
 			<TwoColumns>
 				<FieldLabel>{t("residence")}
-					<select name="residence" defaultValue={DEFAULT_REGION} required>
-						{REGIONS.map(r => <option key={r} value={r}>{L.enum("region", r)}</option>)}
-					</select>
+					<Select
+						name="residence"
+						required
+						defaultValue={DEFAULT_REGION}
+						options={REGIONS.map(r => ({ value: r, label: L.enum("region", r) }))}
+					/>
 				</FieldLabel>
 				<FieldLabel>{t("detail")} <Hint>{t("optional")}</Hint>
 					<input type="text" name="residencedetail" maxLength={50} placeholder={t("detailPlaceholder")} />

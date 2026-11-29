@@ -5,6 +5,7 @@ import { useRouter } from "next/navigation";
 import { DangerButton, ErrorText, GhostButton } from "@/styles/styledUi";
 import { STATUSES } from "@/libs/constants";
 import { adminAction } from "./adminAction";
+import { Select } from "@/components/ui/Select";
 import { useConfirm } from "@/components/ui/ConfirmDialog";
 import { useLocale, useTranslations } from "next-intl";
 import { useLabels } from "@/libs/labels";
@@ -33,28 +34,22 @@ export function RoleControl({ userId, role }: { userId: string; role: string }) 
 	const u = useTranslations("admin.users");
 	const { busy, error, run } = useAction();
 	const confirm = useConfirm();
+	const [value, setValue] = useState(role);
 	return (
 		<>
-			<select
+			<Select
 				aria-label={t("role")}
-				defaultValue={role}
+				value={value}
 				disabled={busy}
-				onChange={async e => {
-					const select = e.target;
-					const next = select.value;
+				onChange={async next => {
+					setValue(next);
 					const ok = await confirm(next === "admin"
 						? { title: t("makeAdminTitle"), message: t("makeAdminBody"), confirmLabel: t("makeAdmin") }
 						: { title: t("removeAdminTitle"), message: t("removeAdminBody"), confirmLabel: t("removeAdmin"), danger: true });
-					if (!ok) {
-						select.value = role;
-						return;
-					}
-					if (!(await run(() => adminAction("PATCH", `/users/${userId}`, { Role: next })))) select.value = role;
+					if (!ok || !(await run(() => adminAction("PATCH", `/users/${userId}`, { Role: next })))) setValue(role);
 				}}
-			>
-				<option value="user">{u("member")}</option>
-				<option value="admin">{u("admin")}</option>
-			</select>
+				options={[{ value: "user", label: u("member") }, { value: "admin", label: u("admin") }]}
+			/>
 			{error && <ErrorText>{error}</ErrorText>}
 		</>
 	);
@@ -93,19 +88,19 @@ export function ProductStatusControl({ productId, status }: { productId: string;
 	const t = useTranslations("admin.controls");
 	const L = useLabels();
 	const { busy, error, run } = useAction();
+	const [value, setValue] = useState(status);
 	return (
 		<>
-			<select
+			<Select
 				aria-label={t("productStatus")}
-				defaultValue={status}
+				value={value}
 				disabled={busy}
-				onChange={async e => {
-					const select = e.target;
-					if (!(await run(() => adminAction("PATCH", `/products/${productId}`, { ProductStatus: select.value })))) select.value = status;
+				onChange={async next => {
+					setValue(next);
+					if (!(await run(() => adminAction("PATCH", `/products/${productId}`, { ProductStatus: next })))) setValue(status);
 				}}
-			>
-				{STATUSES.map(s => <option key={s} value={s}>{L.enum("status", s)}</option>)}
-			</select>
+				options={STATUSES.map(s => ({ value: s, label: L.enum("status", s) }))}
+			/>
 			{error && <ErrorText>{error}</ErrorText>}
 		</>
 	);
@@ -171,14 +166,13 @@ export function SuspensionControl({ userId, nickname, suspended, until }: {
 	}
 	return (
 		<>
-			<select
+			<Select
 				aria-label={t("suspension")}
-				defaultValue=""
+				value=""
+				placeholder={t("suspendPlaceholder")}
 				disabled={busy}
-				onChange={async e => {
-					const select = e.target;
-					const days = Number(select.value);
-					select.value = "";
+				onChange={async v => {
+					const days = Number(v);
 					const period = t(`days${days}`);
 					const ok = await confirm({
 						title: t("suspendTitle", { name: nickname, period }),
@@ -188,10 +182,8 @@ export function SuspensionControl({ userId, nickname, suspended, until }: {
 					});
 					if (ok) run(() => adminAction("PUT", `/users/${userId}/suspension`, { Days: days }));
 				}}
-			>
-				<option value="" disabled>{t("suspendPlaceholder")}</option>
-				{SUSPENSIONS.map(d => <option key={d} value={d}>{t(`days${d}`)}</option>)}
-			</select>
+				options={SUSPENSIONS.map(d => ({ value: String(d), label: t(`days${d}`) }))}
+			/>
 			{error && <ErrorText>{error}</ErrorText>}
 		</>
 	);
@@ -243,27 +235,25 @@ export function PostStatusControl({ postId, status }: { postId: string; status: 
 	const p = useTranslations("admin.posts");
 	const { busy, error, run } = useAction();
 	const confirm = useConfirm();
+	const [value, setValue] = useState(status);
 	return (
 		<>
-			<select
+			<Select
 				aria-label={t("postStatus")}
-				defaultValue={status}
+				value={value}
 				disabled={busy || status === "deleted"}
-				onChange={async e => {
-					const select = e.target;
-					const next = select.value;
-					if (next === "deleted" && !(await confirm({ title: t("deletePostTitle"), message: t("deletePostBody"), danger: true, confirmLabel: t("delete") }))) {
-						select.value = status;
-						return;
-					}
-					if (!(await run(() => adminAction("PATCH", `/posts/${postId}`, { Status: next })))) select.value = status;
+				onChange={async next => {
+					setValue(next);
+					const ok = next !== "deleted" || await confirm({ title: t("deletePostTitle"), message: t("deletePostBody"), danger: true, confirmLabel: t("delete") });
+					if (!ok || !(await run(() => adminAction("PATCH", `/posts/${postId}`, { Status: next })))) setValue(status);
 				}}
-			>
-				<option value="active">{p("active")}</option>
-				<option value="hidden">{p("hidden")}</option>
-				{status === "expired" && <option value="expired" disabled>{p("expired")}</option>}
-				<option value="deleted">{p("deleted")}</option>
-			</select>
+				options={[
+					{ value: "active", label: p("active") },
+					{ value: "hidden", label: p("hidden") },
+					...(status === "expired" ? [{ value: "expired", label: p("expired"), disabled: true }] : []),
+					{ value: "deleted", label: p("deleted") },
+				]}
+			/>
 			{error && <ErrorText>{error}</ErrorText>}
 		</>
 	);

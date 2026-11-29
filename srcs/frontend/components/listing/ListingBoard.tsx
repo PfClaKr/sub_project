@@ -1,5 +1,6 @@
 'use client';
 
+import { Select } from "@/components/ui/Select";
 import { useEffect, useState, FormEvent } from "react";
 import Link from "next/link";
 import { useRouter, useSearchParams } from "next/navigation";
@@ -52,8 +53,10 @@ export function ListingBoard({ type }: { type: ListingType }) {
 	const [error, setError] = useState("");
 	const [query, setQuery] = useState(params.q ?? "");
 	const [view, setView] = useState<"list" | "map">("list");
-	const [filtersOpen, setFiltersOpen] = useState(false);
-	const [placeOpen, setPlaceOpen] = useState(false);
+	// One panel at a time: opening one closes the other.
+	const [panel, setPanel] = useState<"filters" | "place" | null>(null);
+	const toggle = (p: "filters" | "place") => setPanel(cur => (cur === p ? null : p));
+	const closePanel = () => setPanel(null);
 
 	useEffect(() => {
 		let alive = true;
@@ -121,31 +124,31 @@ export function ListingBoard({ type }: { type: ListingType }) {
 					<GhostButton type="submit" aria-label={c("search")}><Search size={16} /></GhostButton>
 				</form>
 				<Popover>
-					<FilterButton $on={filterCount > 0} onClick={() => setFiltersOpen(o => !o)} aria-expanded={filtersOpen}>
+					<FilterButton $on={filterCount > 0} onClick={() => toggle("filters")} aria-expanded={panel === "filters"}>
 						<SlidersHorizontal size={16} /> {t("filters")}{filterCount > 0 ? ` ${filterCount}` : ""}
 					</FilterButton>
-					{filtersOpen && (
+					{panel === "filters" && (
 						<ListingFilterPanel
 							type={type}
 							initial={params}
-							onClose={() => setFiltersOpen(false)}
-							onApply={change => { setFiltersOpen(false); go(change); }}
+							onClose={closePanel}
+							onApply={change => { closePanel(); go(change); }}
 						/>
 					)}
 				</Popover>
 				<Popover>
-					<FilterButton $on={hasPlace} onClick={() => setPlaceOpen(o => !o)} aria-expanded={placeOpen}>
+					<FilterButton $on={hasPlace} onClick={() => toggle("place")} aria-expanded={panel === "place"}>
 						<MapPin size={16} /> {hasPlace ? `${params.place ?? t("chosenPlace")} · ${L.distance(params.km ?? 0)}` : t("place")}
 					</FilterButton>
-					{placeOpen && (
+					{panel === "place" && (
 						<LocationFilterPanel
 							initial={hasPlace ? {
 								areaId: params.area ?? null, km: params.km ?? 0, name: params.place ?? "",
 								center: params.lat !== undefined && params.lng !== undefined ? { lat: params.lat, lng: params.lng } : null,
 							} : null}
-							onClose={() => setPlaceOpen(false)}
+							onClose={closePanel}
 							onApply={f => {
-								setPlaceOpen(false);
+								closePanel();
 								if (f) {
 									go({
 										area: f.area?.AreaId, place: f.name, lat: Number(f.center.lat.toFixed(5)), lng: Number(f.center.lng.toFixed(5)),
@@ -158,9 +161,12 @@ export function ListingBoard({ type }: { type: ListingType }) {
 						/>
 					)}
 				</Popover>
-				<select aria-label={t("sort")} value={params.sort ?? ""} onChange={e => go({ sort: e.target.value || undefined })}>
-					{sorts.map(([value, label]) => <option key={value} value={value}>{t(label)}</option>)}
-				</select>
+				<Select
+					aria-label={t("sort")}
+					value={params.sort ?? ""}
+					onChange={v => go({ sort: v || undefined })}
+					options={sorts.map(([value, label]) => ({ value, label: t(label) }))}
+				/>
 				<ViewToggle role="group" aria-label={t("view")}>
 					<button type="button" aria-pressed={view === "list"} onClick={() => setView("list")}><List size={15} /> {t("list")}</button>
 					<button type="button" aria-pressed={view === "map"} onClick={() => setView("map")}><MapIcon size={15} /> {t("map")}</button>
@@ -237,10 +243,11 @@ function ListingFilterPanel({ type, initial, onApply, onClose }: {
 				<>
 					<TwoColumns>
 						<FieldLabel>{t("employment")}
-							<select value={f.employment ?? ""} onChange={e => set({ employment: e.target.value || undefined })}>
-								<option value="">{t("all")}</option>
-								{EMPLOYMENT_TYPES.map(e => <option key={e} value={e}>{L.enum("employment", e)}</option>)}
-							</select>
+							<Select
+								value={f.employment ?? ""}
+								onChange={v => set({ employment: v || undefined })}
+								options={[{ value: "", label: t("all") }, ...EMPLOYMENT_TYPES.map(e => ({ value: e, label: L.enum("employment", e) }))]}
+							/>
 						</FieldLabel>
 						<FieldLabel>{t("minWage")}
 							<Adorned>

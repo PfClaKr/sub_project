@@ -1,5 +1,6 @@
 'use client';
 
+import { Select } from "@/components/ui/Select";
 import { useCallback, useEffect, useRef, useState } from "react";
 import { useLocale, useTranslations } from "next-intl";
 import { ExternalLink, Eye, Mail, Monitor, RefreshCw, Smartphone, Tablet, X } from "lucide-react";
@@ -143,13 +144,14 @@ export function SitePreview({ draft, locale, onLocale, page, onPage, onClose }: 
 				<GhostButton type="button" onClick={onClose} aria-label={t("close")}><X size={14} aria-hidden /></GhostButton>
 			</div>
 			<div className="toolbar">
-				<select value={page} onChange={e => onPage(e.target.value as PreviewPage)} aria-label={t("page")}>
-					{(Object.keys(PREVIEW_PAGES) as PreviewPage[]).map(p => <option key={p} value={p}>{t(`pages.${PREVIEW_PAGES[p]}`)}</option>)}
-				</select>
+				<Select
+					value={page}
+					onChange={v => onPage(v as PreviewPage)}
+					aria-label={t("page")}
+					options={(Object.keys(PREVIEW_PAGES) as PreviewPage[]).map(p => ({ value: p, label: t(`pages.${PREVIEW_PAGES[p]}`) }))}
+				/>
 				{onLocale ? (
-					<select value={locale} onChange={e => onLocale(e.target.value as Locale)} aria-label={t("language")}>
-						{LOCALES.map(l => <option key={l} value={l}>{LOCALE_LABELS[l]}</option>)}
-					</select>
+					<Select value={locale} onChange={v => onLocale(v as Locale)} aria-label={t("language")} options={LOCALES.map(l => ({ value: l, label: LOCALE_LABELS[l] }))} />
 				) : (
 					<Muted>{LOCALE_LABELS[locale]}</Muted>
 				)}
@@ -230,12 +232,8 @@ export function MailPreview({ theme, types }: { theme: SiteSettings["Theme"]; ty
 				<h3><Mail size={16} aria-hidden /> {t("title")}</h3>
 			</div>
 			<div className="toolbar">
-				<select value={type} onChange={e => setType(e.target.value)} aria-label={t("type")}>
-					{types.map(k => <option key={k} value={k}>{t(`types.${k}`)}</option>)}
-				</select>
-				<select value={locale} onChange={e => setLocale(e.target.value as Locale)} aria-label={tp("language")}>
-					{LOCALES.map(l => <option key={l} value={l}>{LOCALE_LABELS[l]}</option>)}
-				</select>
+				<Select value={type} onChange={setType} aria-label={t("type")} options={types.map(k => ({ value: k, label: t(`types.${k}`) }))} />
+				<Select value={locale} onChange={v => setLocale(v as Locale)} aria-label={tp("language")} options={LOCALES.map(l => ({ value: l, label: LOCALE_LABELS[l] }))} />
 				<div className="devices" role="group" aria-label={tp("device")}>
 					<button type="button" aria-pressed={!phone} aria-label={tp("desktop")} title={tp("desktop")} onClick={() => setPhone(false)}><Monitor size={16} aria-hidden /></button>
 					<button type="button" aria-pressed={phone} aria-label={tp("phone")} title={tp("phone")} onClick={() => setPhone(true)}><Smartphone size={16} aria-hidden /></button>
