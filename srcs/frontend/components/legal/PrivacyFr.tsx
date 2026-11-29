@@ -1,10 +1,10 @@
 import Link from "next/link";
-import { HOST, LEGAL_VERSION, MIN_AGE, NOTIFICATION_RETENTION, OPERATOR, RECORD_RETENTION, legalDate } from "@/libs/legal";
+import { HOST, LEGAL_VERSION, MIN_AGE, NOTIFICATION_RETENTION, OPERATOR, RECORD_RETENTION, legalDate, operatorName, privacyContact } from "@/libs/legal";
 import { Fill } from "./LegalShell";
 
 // Politique de confidentialité (français). Same facts as PrivacyKo.
 export function PrivacyFr() {
-	const op = <Fill value={OPERATOR.name} lang="fr" label="Nom de l'éditeur" />;
+	const op = <Fill value={operatorName("fr")} lang="fr" label="Nom de l'éditeur" />;
 	const email = <Fill value={OPERATOR.email} lang="fr" label="E-mail de contact" />;
 	const keep = RECORD_RETENTION.fr;
 	return (
@@ -108,7 +108,7 @@ export function PrivacyFr() {
 
 			<h2 id="9">9. Contact et modifications</h2>
 			<p>
-				Responsable des données : <Fill value={OPERATOR.privacyOfficer} lang="fr" label="Nom" /> — {email}.
+				Responsable des données : <Fill value={privacyContact("fr")} lang="fr" label="Nom" /> — {email}.
 				Toute modification de cette politique est annoncée au moins 7 jours avant son entrée en vigueur (30 jours pour une modification importante).
 				Version {LEGAL_VERSION}, en vigueur au {legalDate("fr")}. Voir aussi les <Link href="/terms?lang=fr">conditions d&apos;utilisation</Link>.
 			</p>
