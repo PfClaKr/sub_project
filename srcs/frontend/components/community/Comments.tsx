@@ -16,7 +16,7 @@ import type { Post, PostComment } from "@/libs/types";
 import { TimeAgo } from "@/components/ui/TimeAgo";
 import { useLabels } from "@/libs/labels";
 
-const FIELDS = `CommentId ParentId Body DisplayName AuthorId AuthorImage Anonymous IsMine IsPostAuthor Deleted Hidden Accepted CreatedAt`;
+const FIELDS = `CommentId ParentId Body DisplayName AuthorId AuthorImage Anonymous IsMine IsPostAuthor Deleted Hidden Accepted Reported CreatedAt`;
 
 export function LinkedText({ text }: { text: string }) {
 	return (
@@ -114,7 +114,7 @@ export function Comments({ post, onPostChange }: Props) {
 							{session && !reply && <TextButton type="button" onClick={() => setReplyTo(replyTo === c.CommentId ? null : c.CommentId)}>{t("reply")}</TextButton>}
 							{canAccept(c) && <TextButton type="button" onClick={() => accept(c)}>{t("accept")}</TextButton>}
 							{c.IsMine && !c.Accepted && <TextButton type="button" $danger onClick={() => remove(c)}>{common("delete")}</TextButton>}
-							{!c.IsMine && <ReportButton target={{ type: "comment", id: `${post.PostId}#${c.CommentId}` }} />}
+							{!c.IsMine && <ReportButton target={{ type: "comment", id: `${post.PostId}#${c.CommentId}` }} reported={c.Reported} />}
 						</footer>
 					)}
 				</>

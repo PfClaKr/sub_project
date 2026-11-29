@@ -262,7 +262,7 @@ export function ListingDetail({ type, postId, initial }: { type: ListingType; po
 								<span><Eye size={13} aria-hidden /> {post.ViewCount ?? 0}</span>
 							</Meta>
 						</div>
-						{!post.IsMine && <ReportButton target={{ type: "post", id: post.PostId }} />}
+						{!post.IsMine && <ReportButton target={{ type: "post", id: post.PostId }} reported={post.Reported} />}
 					</div>
 
 					{post.IsMine ? (

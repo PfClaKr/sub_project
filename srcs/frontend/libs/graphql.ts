@@ -82,6 +82,7 @@ export const POST_DETAIL_FIELDS = `
 	AcceptedCommentId
 	Liked
 	Bookmarked
+	Reported
 `;
 
 // Housing/job lists and pages.
@@ -129,6 +130,7 @@ export const LISTING_DETAIL_FIELDS = `
 	ExactLocation
 	HasContact
 	Bookmarked
+	Reported
 	Housing { Mode Kind Rent ChargesIncluded Deposit AvailableFrom EndDate MinMonths Size Rooms Furnished Caf Pets }
 	Job { Mode Sector Employment WageType Wage Schedule PermitRequired Languages }
 `;
