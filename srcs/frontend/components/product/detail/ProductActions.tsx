@@ -59,7 +59,12 @@ export function ProductActions({ productId, ownerId, status, price }: {
 
 		return (
 			<>
-				<StatusSelector productId={productId} initial={currentStatus} onChange={setCurrentStatus} />
+				<StatusSelector
+					productId={productId}
+					initial={currentStatus}
+					// The details above are server-rendered: re-read them.
+					onChange={next => { setCurrentStatus(next); router.refresh(); }}
+				/>
 				<Actions>
 					<LinkButton href={`/product/${productId}/edit`} $ghost>{t("edit")}</LinkButton>
 					<DangerButton onClick={handleDelete} disabled={deleting}>
