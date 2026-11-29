@@ -402,6 +402,11 @@ func resolvePost(p graphql.ResolveParams) (interface{}, error) {
 		if err != nil {
 			return nil, internal(err)
 		}
+		reported, err := reportedBy(viewer, ReportPost, []string{postId})
+		if err != nil {
+			return nil, internal(err)
+		}
+		view["Reported"] = reported[postId]
 	}
 	return view, nil
 }

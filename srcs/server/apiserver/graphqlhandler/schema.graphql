@@ -194,7 +194,8 @@ type JobInfo {
 }
 
 # Community post. AuthorId is empty for anonymous posts; IsMine tells the
-# viewer whether they wrote it. Liked/Bookmarked are only set on post().
+# viewer whether they wrote it. Liked/Bookmarked/Reported are only set on
+# post() (Reported: the viewer has already reported it).
 type Post {
   PostId: String
   Type: String
@@ -219,6 +220,7 @@ type Post {
   Solved: Boolean
   Liked: Boolean
   Bookmarked: Boolean
+  Reported: Boolean
   # Housing and job posts only.
   Housing: HousingInfo
   Job: JobInfo
@@ -270,6 +272,8 @@ type Comment {
   # Hidden after reports (also Deleted, with an empty body).
   Hidden: Boolean
   Accepted: Boolean
+  # The viewer has already reported this comment.
+  Reported: Boolean
   CreatedAt: Float
 }
 

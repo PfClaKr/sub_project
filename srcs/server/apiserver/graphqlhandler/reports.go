@@ -48,6 +48,30 @@ func reportId(targetType, targetId, reporter string) string {
 	return hex.EncodeToString(sum[:])
 }
 
+// reportedBy tells which of the targets the viewer has already reported,
+// so the page can say so before they try again. One batch read.
+func reportedBy(viewer, targetType string, targetIds []string) (map[string]bool, error) {
+	out := map[string]bool{}
+	if viewer == "" || len(targetIds) == 0 {
+		return out, nil
+	}
+	byReport := map[string]string{}
+	ids := make([]string, 0, len(targetIds))
+	for _, t := range targetIds {
+		id := reportId(targetType, t, viewer)
+		byReport[id] = t
+		ids = append(ids, id)
+	}
+	found, err := dynamo.BatchGet(svc, dynamo.TableReports, "ReportId", ids, "ReportId")
+	if err != nil {
+		return nil, err
+	}
+	for id := range found {
+		out[byReport[id]] = true
+	}
+	return out, nil
+}
+
 // reportTargetOwner returns who wrote the reported thing ("" when it does
 // not exist or is already gone).
 func reportTargetOwner(targetType, targetId string) (string, error) {
