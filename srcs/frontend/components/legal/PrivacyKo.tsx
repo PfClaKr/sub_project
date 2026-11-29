@@ -1,5 +1,5 @@
 import Link from "next/link";
-import { HOST, LEGAL_VERSION, MIN_AGE, NOTIFICATION_RETENTION, OPERATOR, RECORD_RETENTION, legalDate } from "@/libs/legal";
+import { HOST, LEGAL_VERSION, MIN_AGE, NOTIFICATION_RETENTION, OPERATOR, RECORD_RETENTION, legalDate, operatorName, privacyContact } from "@/libs/legal";
 import { Fill } from "./LegalShell";
 
 // 개인정보처리방침 (한국어). Every statement here must match the code:
@@ -7,7 +7,7 @@ import { Fill } from "./LegalShell";
 // (adminhandler.DeleteMember, graphqlhandler.RecordRetention, notify
 // Retention), processors (deploy/, geohandler, map tiles, push).
 export function PrivacyKo() {
-	const op = <Fill value={OPERATOR.name} lang="ko" label="운영자 이름" />;
+	const op = <Fill value={operatorName("ko")} lang="ko" label="운영자 이름" />;
 	const email = <Fill value={OPERATOR.email} lang="ko" label="연락처 이메일" />;
 	const keep = RECORD_RETENTION.ko;
 	return (
@@ -116,7 +116,7 @@ export function PrivacyKo() {
 
 			<h2 id="10">10. 개인정보 보호책임자</h2>
 			<p>
-				개인정보 보호책임자: <Fill value={OPERATOR.privacyOfficer} lang="ko" label="이름" /> · 연락처: {email}
+				개인정보 보호책임자: <Fill value={privacyContact("ko")} lang="ko" label="이름" /> · 연락처: {email}
 			</p>
 
 			<h2 id="11">11. 권익 침해 구제 방법</h2>

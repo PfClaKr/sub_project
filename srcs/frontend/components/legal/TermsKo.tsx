@@ -1,11 +1,11 @@
 import Link from "next/link";
-import { LEGAL_VERSION, MIN_AGE, OPERATOR, legalDate } from "@/libs/legal";
+import { LEGAL_VERSION, MIN_AGE, OPERATOR, legalDate, operatorName } from "@/libs/legal";
 import { Fill } from "./LegalShell";
 
 // 이용약관 (한국어). Keep in step with TermsFr and with how the service
 // actually works; a change means a new LEGAL_VERSION.
 export function TermsKo() {
-	const op = <Fill value={OPERATOR.name} lang="ko" label="운영자 이름" />;
+	const op = <Fill value={operatorName("ko")} lang="ko" label="운영자 이름" />;
 	const contact = <Fill value={OPERATOR.email} lang="ko" label="연락처 이메일" />;
 	return (
 		<>
