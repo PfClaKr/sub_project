@@ -1,6 +1,6 @@
 'use client';
 
-import { useState, FormEvent } from "react";
+import { useEffect, useRef, useState, FormEvent } from "react";
 import { useRouter } from "next/navigation";
 import { LOGIN_URL } from "@/libs/config";
 import { useSession } from "@/libs/session";
@@ -18,10 +18,16 @@ export const SignUpForm = () => {
 	const t = useTranslations("auth");
 	const L = useLabels();
 	const router = useRouter();
-	const { refresh } = useSession();
+	const { session, refresh } = useSession();
 	const [error, setError] = useState("");
 	const [emailTaken, setEmailTaken] = useState(false);
 	const [submitting, setSubmitting] = useState(false);
+	const signingUp = useRef(false);
+
+	// Members who are already logged in have nothing to do here.
+	useEffect(() => {
+		if (session && !signingUp.current) router.replace("/");
+	}, [session, router]);
 
 	const checkEmail = async (email: string) => {
 		if (!email) return;
@@ -42,6 +48,7 @@ export const SignUpForm = () => {
 			return;
 		}
 		setSubmitting(true);
+		signingUp.current = true;
 		try {
 			const res = await fetch(`${LOGIN_URL}/signup`, {
 				method: "POST",
@@ -65,6 +72,9 @@ export const SignUpForm = () => {
 			// With email verification on, the user logs in after clicking
 			// the mailed link; otherwise the loginserver already logged in.
 			if (json?.next === "verify-email") {
+				// The short page that follows keeps the form's scroll position
+				// (Next only scrolls when the page is out of view): start at the top.
+				window.scrollTo({ top: 0, behavior: "instant" });
 				router.push(`/account/verify-sent?email=${encodeURIComponent(String(form.get("email") ?? ""))}`);
 				return;
 			}

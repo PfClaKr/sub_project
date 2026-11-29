@@ -679,6 +679,12 @@
     "blocked": {
       "title": "Blocked members",
       "lead": "You and a blocked member can't message each other or start a chat."
+    },
+    "sell": {
+      "title": "Sell an item"
+    },
+    "editProduct": {
+      "title": "Edit item"
     }
   },
   "writeTips": {

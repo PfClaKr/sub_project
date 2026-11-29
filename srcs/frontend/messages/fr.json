@@ -679,6 +679,12 @@
     "blocked": {
       "title": "Membres bloqués",
       "lead": "Vous ne pouvez plus échanger ni ouvrir de conversation avec un membre bloqué."
+    },
+    "sell": {
+      "title": "Vendre un objet"
+    },
+    "editProduct": {
+      "title": "Modifier l'objet"
     }
   },
   "writeTips": {

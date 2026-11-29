@@ -679,6 +679,12 @@
     "blocked": {
       "title": "차단한 사용자",
       "lead": "차단한 사람과는 서로 메시지를 보낼 수 없고, 새 채팅도 시작할 수 없어요."
+    },
+    "sell": {
+      "title": "판매하기"
+    },
+    "editProduct": {
+      "title": "상품 수정"
     }
   },
   "writeTips": {

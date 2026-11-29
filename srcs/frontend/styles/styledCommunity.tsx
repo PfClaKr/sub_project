@@ -220,7 +220,9 @@ export const ToggleButton = styled.button<{ $on?: boolean }>`
 `;
 
 export const TextButton = styled.button<{ $danger?: boolean }>`
-	padding: 4px 6px;
+	/* Small text, but a hit area that is hard to miss; larger on touch screens. */
+	min-height: 32px;
+	padding: 6px 8px;
 	border: 0;
 	background: none;
 	font-size: 13px;
@@ -231,6 +233,10 @@ export const TextButton = styled.button<{ $danger?: boolean }>`
 		color: ${p => (p.$danger ? palette.danger : palette.primary)};
 		background: none;
 		text-decoration: underline;
+	}
+	@media (pointer: coarse) {
+		min-height: 40px;
+		padding: 8px 10px;
 	}
 `;
 
@@ -277,8 +283,8 @@ export const CommentItem = styled.div<{ $reply?: boolean; $accepted?: boolean }>
 	footer {
 		display: flex;
 		align-items: center;
-		gap: 2px;
-		margin-left: -6px;
+		gap: 8px;
+		margin-left: -8px;
 	}
 
 	@media (max-width: ${breakpoint.sm}) {
