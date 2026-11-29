@@ -40,7 +40,7 @@ export const FieldLabel = styled.label`
 	flex-direction: column;
 	gap: 6px;
 
-	input, textarea, select {
+	input, textarea, .itnyang-select {
 		font-weight: 400;
 	}
 `;

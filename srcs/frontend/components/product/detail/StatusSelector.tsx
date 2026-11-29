@@ -1,5 +1,6 @@
 'use client';
 
+import { Select } from "@/components/ui/Select";
 import { useState } from "react";
 import { gql } from "@/libs/graphql";
 import { STATUSES } from "@/libs/constants";
@@ -41,9 +42,7 @@ export const StatusSelector = ({ productId, initial, onChange }: {
 	return (
 		<FieldLabel>
 			{t("status")}
-			<select value={status} disabled={busy} onChange={e => handleChange(e.target.value)}>
-				{STATUSES.map(s => <option key={s} value={s}>{L.enum("status", s)}</option>)}
-			</select>
+			<Select value={status} disabled={busy} onChange={handleChange} options={STATUSES.map(s => ({ value: s, label: L.enum("status", s) }))} />
 			{error && <ErrorText>{error}</ErrorText>}
 		</FieldLabel>
 	);

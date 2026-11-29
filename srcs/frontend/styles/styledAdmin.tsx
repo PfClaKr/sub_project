@@ -147,15 +147,13 @@ export const FilterForm = styled.form`
 		width: 240px;
 		max-width: 100%;
 	}
-	input, select {
+	input, .itnyang-select {
 		height: 40px;
 		padding: 0 10px;
 	}
-	/* Keep room for the global select chevron. */
-	select {
+	.itnyang-select {
 		width: auto;
 		min-width: 120px;
-		padding-right: 36px;
 	}
 	button {
 		height: 40px;
@@ -192,7 +190,6 @@ export const Table = styled.table`
 		overflow-wrap: normal;
 	}
 	td button,
-	td select,
 	td time {
 		white-space: nowrap;
 	}
@@ -202,12 +199,11 @@ export const Table = styled.table`
 	tbody tr:hover {
 		background: ${palette.surface};
 	}
-	select {
+	/* Cells never squeeze the value (a native select did not shrink either). */
+	.itnyang-select {
 		width: auto;
-		min-width: 92px;
-		/* Room for the global chevron, or the value gets cut. */
-		padding: 5px 30px 5px 8px;
-		background-position: right 8px center;
+		min-width: max-content;
+		padding: 5px 8px;
 	}
 	td button {
 		padding: 6px 12px;

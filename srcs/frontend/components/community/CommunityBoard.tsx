@@ -1,5 +1,6 @@
 'use client';
 
+import { Select } from "@/components/ui/Select";
 import { useEffect, useState, FormEvent } from "react";
 import { useRouter, useSearchParams } from "next/navigation";
 import { useTranslations } from "next-intl";
@@ -117,21 +118,27 @@ export function CommunityBoard() {
 							<GhostButton type="submit" aria-label={t("searchAll")}><Search size={16} /></GhostButton>
 						</form>
 						{params.board === "qna" && (
-							<select
+							<Select
 								aria-label={t("solvedLabel")}
 								value={params.solved ?? ""}
-								onChange={e => go({ solved: (e.target.value || undefined) as BoardParams["solved"] })}
-							>
-								<option value="">{t("allQuestions")}</option>
-								<option value="open">{t("openQuestions")}</option>
-								<option value="solved">{t("solvedQuestions")}</option>
-							</select>
+								onChange={v => go({ solved: (v || undefined) as BoardParams["solved"] })}
+								options={[
+									{ value: "", label: t("allQuestions") },
+									{ value: "open", label: t("openQuestions") },
+									{ value: "solved", label: t("solvedQuestions") },
+								]}
+							/>
 						)}
-						<select aria-label={t("sortLabel")} value={params.sort ?? ""} onChange={e => go({ sort: (e.target.value || undefined) as BoardParams["sort"] })}>
-							<option value="">{params.q ? t("relevance") : t("newest")}</option>
-							{params.q && <option value="newest">{t("newest")}</option>}
-							<option value="popular">{t("popular")}</option>
-						</select>
+						<Select
+							aria-label={t("sortLabel")}
+							value={params.sort ?? ""}
+							onChange={v => go({ sort: (v || undefined) as BoardParams["sort"] })}
+							options={[
+								{ value: "", label: params.q ? t("relevance") : t("newest") },
+								...(params.q ? [{ value: "newest", label: t("newest") }] : []),
+								{ value: "popular", label: t("popular") },
+							]}
+						/>
 					</Toolbar>
 
 					{error && <ErrorText role="alert">{error}</ErrorText>}

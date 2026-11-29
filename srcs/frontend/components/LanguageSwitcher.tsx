@@ -1,5 +1,6 @@
 'use client';
 
+import { Select } from "@/components/ui/Select";
 import { useTransition } from "react";
 import { useRouter } from "next/navigation";
 import { useLocale, useTranslations } from "next-intl";
@@ -26,19 +27,18 @@ export function LanguageSwitcher() {
 	return (
 		<LanguageSelect>
 			<Globe size={14} aria-hidden />
-			<select
+			<Select
 				aria-label={t("language")}
 				value={locale}
 				disabled={pending}
-				onChange={e => {
-					const next = e.target.value as Locale;
+				onChange={v => {
+					const next = v as Locale;
 					setLocaleCookie(next);
 					if (session) gql(`mutation($l: String!) { setLocale(Locale: $l) }`, { l: next });
 					start(() => router.refresh());
 				}}
-			>
-				{LOCALES.map(l => <option key={l} value={l} lang={l}>{LOCALE_LABELS[l]}</option>)}
-			</select>
+				options={LOCALES.map(l => ({ value: l, label: LOCALE_LABELS[l], lang: l }))}
+			/>
 		</LanguageSelect>
 	);
 }

@@ -1,5 +1,6 @@
 'use client';
 
+import { Select } from "@/components/ui/Select";
 import { useEffect, useState } from "react";
 import { BellRing, Mail } from "lucide-react";
 import { gql } from "@/libs/graphql";
@@ -137,14 +138,13 @@ function Form() {
 						<tr key={it.Type}>
 							<td>{label(it)}</td>
 							<td>
-								<select
+								<Select
 									aria-label={t("emailFor", { type: label(it) })}
 									value={it.Email}
 									disabled={!settings.EmailEnabled || !settings.HasEmail}
-									onChange={e => setItem(it.Type, { Email: e.target.value })}
-								>
-									{EMAIL_MODES.map(m => <option key={m.value} value={m.value}>{t(`email.${m.value}`)}</option>)}
-								</select>
+									onChange={v => setItem(it.Type, { Email: v })}
+									options={EMAIL_MODES.map(m => ({ value: m.value, label: t(`email.${m.value}`) }))}
+								/>
 							</td>
 							<td>
 								<input type="checkbox" aria-label={t("pushFor", { type: label(it) })} checked={it.Push} onChange={e => setItem(it.Type, { Push: e.target.checked })} />
