@@ -459,7 +459,9 @@
       "shopPin": "The shop's location shows as a pin.",
       "pledge": "I won't take a deposit or rent before showing the place.",
       "update": "Save changes",
-      "post": "Post"
+      "post": "Post",
+      "tooNew": "Housing and job posts open one week after signing up. You can post from {date}.",
+      "tooNewCta": "Browse the community"
     }
   },
   "common": {

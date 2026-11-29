@@ -459,7 +459,9 @@
       "shopPin": "L'adresse du commerce s'affiche avec une épingle.",
       "pledge": "Je ne demanderai ni caution ni loyer avant la visite.",
       "update": "Enregistrer",
-      "post": "Publier"
+      "post": "Publier",
+      "tooNew": "Les annonces de logement et d'emploi sont ouvertes une semaine après l'inscription. Vous pourrez en publier à partir du {date}.",
+      "tooNewCta": "Voir la communauté"
     }
   },
   "common": {
