@@ -1,5 +1,6 @@
 'use client';
 
+import { Select } from "@/components/ui/Select";
 import { useEffect, useState } from "react";
 import { usePathname, useRouter, useSearchParams } from "next/navigation";
 import { useTranslations } from "next-intl";
@@ -39,8 +40,10 @@ export function SearchControls({ total, browse = false }: { total: number; brows
 	const router = useRouter();
 	const pathname = usePathname();
 	const params = useSearchParams();
-	const [open, setOpen] = useState(false);
-	const [filtersOpen, setFiltersOpen] = useState(false);
+	// One panel at a time: opening one closes the other.
+	const [panel, setPanel] = useState<"filters" | "place" | null>(null);
+	const toggle = (p: "filters" | "place") => setPanel(cur => (cur === p ? null : p));
+	const closePanel = () => setPanel(null);
 	const region = params.get("region") ?? "";
 	const min = params.get("min") ?? "";
 	const max = params.get("max") ?? "";
@@ -68,33 +71,33 @@ export function SearchControls({ total, browse = false }: { total: number; brows
 			{!browse && <Muted>{t("count", { count: total })}</Muted>}
 			<span style={{ flex: 1 }} />
 			<Popover>
-				<FilterButton $on={filterCount > 0} onClick={() => setFiltersOpen(o => !o)} aria-expanded={filtersOpen}>
+				<FilterButton $on={filterCount > 0} onClick={() => toggle("filters")} aria-expanded={panel === "filters"}>
 					<SlidersHorizontal size={16} /> {t("filters")}{filterCount > 0 ? ` ${filterCount}` : ""}
 				</FilterButton>
-				{filtersOpen && (
+				{panel === "filters" && (
 					<FilterPanel
 						initial={{ region, min, max }}
-						onClose={() => setFiltersOpen(false)}
+						onClose={closePanel}
 						onApply={f => {
-							setFiltersOpen(false);
+							closePanel();
 							update({ region: f.region || null, min: f.min || null, max: f.max || null });
 						}}
 					/>
 				)}
 			</Popover>
 			<Popover>
-				<FilterButton $on={hasPlace} onClick={() => setOpen(o => !o)} aria-expanded={open}>
+				<FilterButton $on={hasPlace} onClick={() => toggle("place")} aria-expanded={panel === "place"}>
 					<MapPin size={16} /> {hasPlace ? `${placeName ?? t("chosenPlace")} · ${L.distance(km)}` : t("setPlace")}
 				</FilterButton>
-				{open && (
+				{panel === "place" && (
 					<LocationFilterPanel
 						initial={hasPlace ? {
 							areaId, km, name: placeName ?? "",
 							center: params.get("lat") ? { lat: Number(params.get("lat")), lng: Number(params.get("lng")) } : null,
 						} : null}
-						onClose={() => setOpen(false)}
+						onClose={closePanel}
 						onApply={f => {
-							setOpen(false);
+							closePanel();
 							if (f) {
 								update({
 									area: f.area?.AreaId ?? null,
@@ -112,11 +115,12 @@ export function SearchControls({ total, browse = false }: { total: number; brows
 					/>
 				)}
 			</Popover>
-			<select aria-label={t("sort")} value={sort} onChange={e => update({ sort: e.target.value || null })}>
-				{(browse ? BROWSE_SORTS : SORTS).filter(s => !s.needsPlace || hasPlace).map(s => (
-					<option key={s.value} value={s.value}>{t(s.key)}</option>
-				))}
-			</select>
+			<Select
+				aria-label={t("sort")}
+				value={sort}
+				onChange={v => update({ sort: v || null })}
+				options={(browse ? BROWSE_SORTS : SORTS).filter(s => !s.needsPlace || hasPlace).map(s => ({ value: s.value, label: t(s.key) }))}
+			/>
 		</Toolbar>
 	);
 }
@@ -145,10 +149,11 @@ function FilterPanel({ initial, onApply, onClose }: {
 		<PopoverPanel role="dialog" aria-label={t("filters")}>
 			<strong>{t("filters")}</strong>
 			<FieldLabel>{c("region")}
-				<select value={f.region} onChange={e => setF({ ...f, region: e.target.value })}>
-					<option value="">{t("all")}</option>
-					{REGIONS.map(r => <option key={r} value={r}>{L.enum("region", r)}</option>)}
-				</select>
+				<Select
+					value={f.region}
+					onChange={region => setF({ ...f, region })}
+					options={[{ value: "", label: t("all") }, ...REGIONS.map(r => ({ value: r, label: L.enum("region", r) }))]}
+				/>
 			</FieldLabel>
 			<TwoColumns>
 				<FieldLabel>{t("minPrice")}

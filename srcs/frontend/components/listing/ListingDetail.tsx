@@ -1,5 +1,6 @@
 'use client';
 
+import { Select } from "@/components/ui/Select";
 import { useCallback, useEffect, useRef, useState } from "react";
 import Link from "next/link";
 import { usePathname, useRouter } from "next/navigation";
@@ -159,9 +160,11 @@ function Owner({ post, onChange }: { post: Post; onChange: (p: Post) => void }) 
 			</div>
 			<div>
 				<label style={{ display: "inline-flex", alignItems: "center", gap: 6 }}>{t("status")}
-					<select value={post.Deal} onChange={e => run(`mutation($id: String!, $d: String!) { setListingDeal(PostId: $id, Deal: $d) { Deal } }`, { d: e.target.value })}>
-						{DEALS.map(d => <option key={d.value} value={d.value}>{L.deal(d.value)}</option>)}
-					</select>
+					<Select
+						value={post.Deal}
+						onChange={d => run(`mutation($id: String!, $d: String!) { setListingDeal(PostId: $id, Deal: $d) { Deal } }`, { d })}
+						options={DEALS.map(d => ({ value: d.value, label: L.deal(d.value) }))}
+					/>
 				</label>
 				{!exp.expired && post.Deal !== "closed" && (
 					<GhostButton type="button" onClick={() => run(`mutation($id: String!) { bumpListing(PostId: $id) { BumpedAt } }`)}>{t("bump")}</GhostButton>

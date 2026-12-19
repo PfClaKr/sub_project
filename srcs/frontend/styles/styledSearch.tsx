@@ -10,7 +10,7 @@ export const Toolbar = styled.div`
 	gap: 10px;
 	margin-bottom: 18px;
 
-	select {
+	.itnyang-select {
 		width: auto;
 		padding: 8px 12px;
 		font-weight: 600;

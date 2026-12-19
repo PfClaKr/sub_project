@@ -1,5 +1,6 @@
 'use client';
 
+import { Select } from "@/components/ui/Select";
 import { useState, FormEvent } from "react";
 import { useRouter } from "next/navigation";
 import { Adorned, Counter, FieldLabel, FormColumn, FormSection, Hint, SubmitButton, TwoColumns } from "@/styles/styledForm";
@@ -115,10 +116,13 @@ export const ProductForm = ({ product }: { product?: Product }) => {
 						</Adorned>
 					</FieldLabel>
 					<FieldLabel>{t("category")}
-						<select name="category" required defaultValue={product?.ProductCategory ?? ""}>
-							<option value="" disabled>{c("choose")}</option>
-							{CATEGORIES.map(cat => <option key={cat} value={cat}>{L.enum("category", cat)}</option>)}
-						</select>
+						<Select
+							name="category"
+							required
+							defaultValue={product?.ProductCategory ?? ""}
+							placeholder={c("choose")}
+							options={CATEGORIES.map(cat => ({ value: cat, label: L.enum("category", cat) }))}
+						/>
 					</FieldLabel>
 				</TwoColumns>
 			</FormSection>
@@ -126,9 +130,12 @@ export const ProductForm = ({ product }: { product?: Product }) => {
 			<FormSection aria-labelledby="sec-location">
 				<header><h2 id="sec-location">{t("location")}</h2></header>
 				<FieldLabel>{c("region")} <Hint>{t("regionHint")}</Hint>
-					<select name="region" required defaultValue={product?.ProductRegion ?? DEFAULT_REGION}>
-						{REGIONS.map(r => <option key={r} value={r}>{L.enum("region", r)}</option>)}
-					</select>
+					<Select
+						name="region"
+						required
+						defaultValue={product?.ProductRegion ?? DEFAULT_REGION}
+						options={REGIONS.map(r => ({ value: r, label: L.enum("region", r) }))}
+					/>
 				</FieldLabel>
 				<LocationField value={location} onChange={setLocation} />
 			</FormSection>

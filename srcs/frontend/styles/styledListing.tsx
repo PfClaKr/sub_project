@@ -129,7 +129,7 @@ export const OwnerPanel = styled.section`
 		gap: 8px;
 		align-items: center;
 	}
-	select {
+	.itnyang-select {
 		width: auto;
 	}
 `;

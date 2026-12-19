@@ -1,5 +1,6 @@
 'use client';
 
+import { Select } from "@/components/ui/Select";
 import { useCallback, useEffect, useMemo, useState, type ReactNode } from "react";
 import { useRouter } from "next/navigation";
 import { useLocale, useTranslations } from "next-intl";
@@ -173,9 +174,7 @@ function TextsTab({ overrides, preview, onShow }: {
 			<EditorGrid>
 				<label>
 					{t("language")}
-					<select value={locale} onChange={e => setLocale(e.target.value as Locale)}>
-						{LOCALES.map(l => <option key={l} value={l}>{LOCALE_LABELS[l]}</option>)}
-					</select>
+					<Select value={locale} onChange={v => setLocale(v as Locale)} options={LOCALES.map(l => ({ value: l, label: LOCALE_LABELS[l] }))} />
 				</label>
 				<label style={{ flex: 1 }}>
 					{t("search")}
@@ -298,10 +297,11 @@ function NoticeTab({ settings, preview }: { settings: SiteSettings; preview: Pre
 				</label>
 				<label>
 					{t("tone")}
-					<select value={notice.Tone} onChange={e => setNotice({ ...notice, Tone: e.target.value as "info" | "warning" })}>
-						<option value="info">{t("toneInfo")}</option>
-						<option value="warning">{t("toneWarning")}</option>
-					</select>
+					<Select
+						value={notice.Tone}
+						onChange={v => setNotice({ ...notice, Tone: v as "info" | "warning" })}
+						options={[{ value: "info", label: t("toneInfo") }, { value: "warning", label: t("toneWarning") }]}
+					/>
 				</label>
 				<label style={{ flex: 1 }}>
 					{t("link")}

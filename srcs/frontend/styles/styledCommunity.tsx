@@ -28,7 +28,7 @@ export const Toolbar = styled.div`
 		display: flex;
 		gap: 8px;
 	}
-	select {
+	.itnyang-select {
 		width: auto;
 		min-width: 120px;
 	}
@@ -42,7 +42,7 @@ export const Toolbar = styled.div`
 			order: -1;
 			flex-basis: 100%;
 		}
-		select {
+		.itnyang-select {
 			min-width: 0;
 			padding-top: 7px;
 			padding-bottom: 7px;
@@ -60,21 +60,25 @@ export const RegionSelect = styled.label`
 	display: inline-flex;
 	align-items: center;
 
-	svg {
+	> svg {
 		position: absolute;
+		z-index: 1;
 		left: 12px;
 		color: ${palette.primary};
 		pointer-events: none;
 	}
-	select {
+	.itnyang-select {
+		--select-bg: ${palette.primarySoft};
 		width: auto;
-		padding: 7px 34px 7px 34px;
+		padding: 7px 12px 7px 34px;
 		border-radius: 999px;
 		font-size: 14px;
 		font-weight: 600;
 		color: ${palette.primary};
 		border-color: ${palette.primarySoft};
-		background-color: ${palette.primarySoft};
+	}
+	.itnyang-select > svg {
+		color: ${palette.primary};
 	}
 `;
 

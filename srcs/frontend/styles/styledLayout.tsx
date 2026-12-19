@@ -108,11 +108,10 @@ export const LanguageSelect = styled.label`
 	margin-top: 12px;
 	color: ${palette.muted};
 
-	select {
+	.itnyang-select {
 		width: auto;
-		padding: 5px 30px 5px 10px;
+		padding: 5px 10px;
 		font-size: 13px;
-		background-position: right 10px center;
 	}
 `;
 

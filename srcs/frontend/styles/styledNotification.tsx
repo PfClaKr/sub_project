@@ -97,7 +97,7 @@ export const SettingsTable = styled.table`
 		padding: 8px;
 		border-bottom: 1px solid ${palette.border};
 	}
-	select {
+	.itnyang-select {
 		width: auto;
 		min-width: 130px;
 	}

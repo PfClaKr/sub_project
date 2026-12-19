@@ -1,10 +1,10 @@
 import Link from "next/link";
-import { LEGAL_VERSION, MIN_AGE, OPERATOR, legalDate } from "@/libs/legal";
+import { LEGAL_VERSION, MIN_AGE, OPERATOR, legalDate, operatorName } from "@/libs/legal";
 import { Fill } from "./LegalShell";
 
 // Conditions générales d'utilisation (français). Same content as TermsKo.
 export function TermsFr() {
-	const op = <Fill value={OPERATOR.name} lang="fr" label="Nom de l'éditeur" />;
+	const op = <Fill value={operatorName("fr")} lang="fr" label="Nom de l'éditeur" />;
 	const contact = <Fill value={OPERATOR.email} lang="fr" label="E-mail de contact" />;
 	return (
 		<>

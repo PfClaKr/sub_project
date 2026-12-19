@@ -28,7 +28,7 @@ export const EditorGrid = styled.div`
 	label.check input {
 		width: auto;
 	}
-	select {
+	.itnyang-select {
 		width: auto;
 		min-width: 120px;
 	}
@@ -171,14 +171,14 @@ export const PreviewBox = styled.section`
 		margin: 0;
 		font-size: 15px;
 	}
-	select {
+	.itnyang-select {
 		width: auto;
 		padding-top: 6px;
 		padding-bottom: 6px;
 		font-size: 13px;
 	}
 	.toolbar a,
-	.toolbar button {
+	.toolbar button:not(.itnyang-select) {
 		padding: 6px 10px;
 		font-size: 13px;
 	}

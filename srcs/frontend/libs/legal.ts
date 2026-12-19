@@ -7,12 +7,20 @@
 export const LEGAL_VERSION = "2026-10-18";
 
 export const OPERATOR = {
+	// A non-professional individual may keep their identity off the site
+	// (LCEN art. 1-1 II, since the SREN law of 2024): the legal notice then
+	// lists only the contact address and the host, which holds the
+	// operator's identity (the AWS account). The documents call the
+	// operator "an individual" and name, address, phone and publication
+	// director are not shown. Set to false once there is a company or the
+	// site earns money, and fill in the fields below.
+	anonymous: true,
 	// Person or company running the site (éditeur). For an individual:
 	// full name; for a company: legal name and form (e.g. "SAS ...").
 	name: "",
 	// Postal address (siège social, or the individual's address).
 	address: "",
-	email: "",
+	email: "contact@itnyang.com",
 	phone: "",
 	// Companies: RCS / SIREN number. Leave empty for an individual.
 	registration: "",
@@ -23,11 +31,24 @@ export const OPERATOR = {
 	privacyOfficer: "",
 };
 
+// How the documents name the operator and the privacy contact: the
+// anonymous wording, or the filled-in fields ("" shows a placeholder).
+export function operatorName(lang: LegalLang): string {
+	if (OPERATOR.anonymous) return lang === "ko" ? "잇냥을 비영리로 운영하는 개인" : "un particulier agissant à titre non professionnel";
+	return OPERATOR.name;
+}
+
+export function privacyContact(lang: LegalLang): string {
+	if (OPERATOR.anonymous) return lang === "ko" ? "운영자" : "l'Éditeur";
+	return OPERATOR.privacyOfficer;
+}
+
 // Hosting (hébergeur) and processors, as deployed (deploy/README.md).
 export const HOST = {
 	name: "Amazon Web Services EMEA SARL",
 	address: "38 avenue John F. Kennedy, L-1855 Luxembourg",
-	// Check on AWS's legal pages before launch.
+	// Required in the legal notice. Third-party notices quote different
+	// numbers; confirm it with AWS before launch.
 	phone: "",
 	website: "https://aws.amazon.com",
 	region: "eu-west-3 (Paris, France)",

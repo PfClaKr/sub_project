@@ -1,5 +1,6 @@
 'use client';
 
+import { Select } from "@/components/ui/Select";
 import { MapPin } from "lucide-react";
 import { useTranslations } from "next-intl";
 import { useLabels } from "@/libs/labels";
@@ -16,10 +17,11 @@ export function RegionChip() {
 		<RegionSelect>
 			<MapPin size={16} aria-hidden />
 			<span className="sr-only">{t("region")}</span>
-			<select value={city} onChange={e => setCity(e.target.value)}>
-				<option value="">{t("allRegions")}</option>
-				{REGIONS.map(r => <option key={r} value={r}>{L.enum("region", r)}</option>)}
-			</select>
+			<Select
+				value={city}
+				onChange={setCity}
+				options={[{ value: "", label: t("allRegions") }, ...REGIONS.map(r => ({ value: r, label: L.enum("region", r) }))]}
+			/>
 		</RegionSelect>
 	);
 }
