@@ -80,7 +80,7 @@ var mockListings = []mockListing{
 	{"housing", "쉐어", "파리", "13구·14구 쉐어 구해요 (학생, 비흡연)", "9월부터 1년 지낼 방을 찾고 있어요. 최대 700유로까지 생각해요.",
 		48.8322, 2.3561, false, dynamo.Item{"Mode": str("seek"), "Kind": str("쉐어"), "Rent": num(700), "AvailableFrom": str(inDays(30)), "MinMonths": num(12)}, 0},
 	{"job", "식당·카페", "파리", "오페라 한식당 주말 홀서빙 구해요", "토·일 점심 근무, 한국어 가능하신 분. 식사 제공.",
-		48.8700, 2.3320, true, dynamo.Item{"Mode": str("hiring"), "Sector": str("식당·카페"), "Employment": str("알바"), "WageType": str("hourly"), "Wage": num(12.5),
+		48.8700, 2.3320, true, dynamo.Item{"Mode": str("hiring"), "Sector": str("식당·카페"), "Employment": str("알바"), "WageType": str("hourly"), "Wage": num(12.8),
 			"Schedule": str("토·일 11시~16시"), "PermitRequired": flag(true), "Languages": {L: []*dynamodb.AttributeValue{str("한국어"), str("프랑스어")}}}, 0},
 	{"job", "과외·강사", "파리", "초등학생 한국어 과외 선생님 찾아요", "15구 거주, 주 2회 1시간씩 한국어 읽기·쓰기 봐주실 분.",
 		48.8420, 2.2990, false, dynamo.Item{"Mode": str("hiring"), "Sector": str("과외·강사"), "Employment": str("프리랜서"), "WageType": str("hourly"), "Wage": num(20),

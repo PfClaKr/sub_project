@@ -88,12 +88,12 @@ func minAccountAge() time.Duration {
 
 // smicHourly is the gross legal minimum hourly wage in mainland France.
 // It changes on 1 January and also mid-year when inflation passes 2%
-// (as on 1 June 2026): set SMIC_HOURLY or update the default.
+// (1 June 2026) or the January rise comes early (1 December 2026): set SMIC_HOURLY or update the default.
 func smicHourly() float64 {
 	if v, err := strconv.ParseFloat(os.Getenv("SMIC_HOURLY"), 64); err == nil && v > 0 {
 		return v
 	}
-	return 12.31 // since 2026-06-01 (12.02 from 2026-01-01)
+	return 12.51 // since 2026-12-01 (12.31 from 2026-06-01)
 }
 
 // resolveListingEligibility tells the form whether canPostListing will
