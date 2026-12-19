@@ -15,6 +15,10 @@ const nextConfig = {
 	// needed: this makes it answer 404. It has had remote code execution
 	// and DoS advisories that are not fixed in Next 14.
 	images: { unoptimized: true },
+	// The data cache (30 s lists, libs/graphql.ts revalidate) stays in memory:
+	// the production container cannot write .next/cache, and one file per
+	// search URL would only grow.
+	experimental: { isrFlushToDisk: false },
 	compiler: {
 		styledComponents: true,
 	},
