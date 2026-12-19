@@ -122,7 +122,7 @@ EC2를 쓸 경우, IAM 역할(인스턴스 프로파일)을 붙이고 `AWS_ACCES
 ## 4. 설치와 첫 배포 (서버에서)
 
 ```bash
-git clone https://github.com/PfClaKr/itnyang.git && cd itnyang
+git clone https://github.com/PfClaKr/sub_project.git itnyang && cd itnyang
 sudo ./deploy/server-setup.sh     # Docker, 스왑 2GB, ES 커널 설정
 exit                              # 다시 접속해야 docker 그룹이 적용됩니다
 cd itnyang
