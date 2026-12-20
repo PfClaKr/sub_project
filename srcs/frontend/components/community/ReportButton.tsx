@@ -16,14 +16,15 @@ export type ReportTarget = { type: "post" | "comment" | "product" | "user" | "ch
 
 // ReportButton opens a small form (reason + optional detail) and files a
 // report for the admins. Visitors are sent to log in first.
-export function ReportButton({ target, label }: { target: ReportTarget; label?: string }) {
+// `reported`: the viewer reported it before (from the server), shown as done.
+export function ReportButton({ target, label, reported }: { target: ReportTarget; label?: string; reported?: boolean }) {
 	const t = useTranslations("report");
 	const { session } = useSession();
 	const pathname = usePathname();
 	const [open, setOpen] = useState(false);
 	const [done, setDone] = useState(false);
 
-	if (done) return <TextButton disabled>{t("done")}</TextButton>;
+	if (done || reported) return <TextButton disabled>{t("done")}</TextButton>;
 	return (
 		<>
 			<TextButton

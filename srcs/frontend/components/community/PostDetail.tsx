@@ -135,7 +135,7 @@ export function PostDetail({ postId, initial }: { postId: string; initial: Post 
 						<TextButton type="button" $danger onClick={remove}>{c("delete")}</TextButton>
 					</div>
 				) : (
-					<ReportButton target={{ type: "post", id: post.PostId }} />
+					<ReportButton target={{ type: "post", id: post.PostId }} reported={post.Reported} />
 				)}
 			</AuthorLine>
 

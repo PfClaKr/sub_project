@@ -154,6 +154,8 @@ export type Post = {
 	Solved?: boolean;
 	Liked?: boolean;
 	Bookmarked?: boolean;
+	// The viewer has already reported it (post() and listing() only).
+	Reported?: boolean;
 	// Housing and job posts only.
 	Housing?: HousingInfo;
 	Job?: JobInfo;
@@ -190,5 +192,6 @@ export type PostComment = {
 	Deleted?: boolean;
 	Hidden?: boolean;
 	Accepted?: boolean;
+	Reported?: boolean;
 	CreatedAt: number;
 };

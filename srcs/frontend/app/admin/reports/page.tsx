@@ -20,13 +20,16 @@ type QueueItem = {
 };
 
 
-// A target that is gone (or already deleted) can only be closed.
+// A target that is gone (or already deleted) can only be closed; one
+// that is already hidden (auto-hide at 3 reports) is kept hidden by
+// closing the reports, so "hide" is not offered again.
 function actionsFor(item: QueueItem): string[] {
 	if (item.Missing) return ["resolve"];
 	switch (item.TargetType) {
 		case "post":
 		case "comment":
-			return item.TargetStatus === "deleted" ? ["resolve"] : ["hide", "dismiss", "delete"];
+			if (item.TargetStatus === "deleted") return ["resolve"];
+			return item.TargetStatus === "hidden" ? ["resolve", "dismiss", "delete"] : ["hide", "dismiss", "delete"];
 		case "product":
 			return ["dismiss", "delete"];
 		default:
